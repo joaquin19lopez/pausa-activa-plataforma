@@ -1,0 +1,2622 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PausaActiva | Salud Postural Corporativa por @joakine.lopez</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FAF6F0',
+                        sand: '#F2EAE0',
+                        ink: '#102A43',
+                        slate: '#486581',
+                        mint: {
+                            light: '#D8F3EA',
+                            DEFAULT: '#5BC4A2',
+                            dark: '#2A9D8F',
+                        },
+                        terra: {
+                            light: '#FBE6DF',
+                            DEFAULT: '#E07A5F',
+                        },
+                        gold: '#F4A261'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF6F0;
+            color: #102A43;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .soft-card {
+            background-color: #FFFFFF;
+            border: 1px solid rgba(16, 42, 67, 0.08);
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 28px -8px rgba(16, 42, 67, 0.06);
+        }
+        .nav-pill.active {
+            background-color: #102A43;
+            color: #FAF6F0;
+        }
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 12px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #5BC4A2 0%, #F4A261 50%, #E07A5F 100%);
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 26px;
+            width: 26px;
+            border-radius: 50%;
+            background: #102A43;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.28);
+            margin-top: -7px;
+            cursor: pointer;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); opacity: 0.35; }
+            50% { transform: scale(1.35); opacity: 0.1; }
+        }
+        .chart-pulse-ring {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: pulseGlow 2.4s infinite ease-in-out;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #FAF6F0; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-ink/10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <button onclick="switchTab('hoy')" class="flex items-center gap-2.5 text-left group cursor-pointer">
+                <div class="w-9 h-9 rounded-xl bg-mint-dark text-white flex items-center justify-center font-heading font-extrabold text-lg shadow-sm group-hover:scale-105 transition">
+                    PA
+                </div>
+                <div>
+                    <span class="font-heading font-extrabold text-lg tracking-tight text-ink block leading-none">PausaActiva</span>
+                    <span class="text-[11px] font-medium text-slate tracking-wide">Salud Corporativa • @joakine.lopez</span>
+                </div>
+            </button>
+
+            <nav class="hidden lg:flex items-center gap-1 bg-sand/80 p-1 rounded-full border border-ink/5">
+                <button onclick="switchTab('hoy')" id="nav-hoy" class="nav-pill active px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">Mi Dashboard</button>
+                <button onclick="switchTab('videoteca')" id="nav-videoteca" class="nav-pill px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate hover:text-ink transition cursor-pointer">Videoteca Guiada</button>
+                <button onclick="switchTab('triaje')" id="nav-triaje" class="nav-pill px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate hover:text-ink transition cursor-pointer">Mi Perfil Dolor</button>
+                <button onclick="switchTab('comunidad')" id="nav-comunidad" class="nav-pill px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate hover:text-ink transition cursor-pointer">Comunidad</button>
+                <button onclick="switchTab('sesion')" id="nav-sesion" class="nav-pill px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate hover:text-ink transition cursor-pointer">Valoración 1:1</button>
+                <button onclick="switchTab('admin')" id="nav-admin" class="nav-pill px-3.5 py-1.5 rounded-full text-xs font-bold text-mint-dark hover:text-ink transition cursor-pointer flex items-center gap-1">
+                    <span>📊 Empresa / Admin</span>
+                </button>
+            </nav>
+
+            <!-- Role Switcher Pill (Usuario/Paciente vs Administrador Empresa) -->
+            <div class="flex items-center gap-2">
+                <div class="flex items-center bg-sand p-1 rounded-full border border-ink/10 text-[11px] font-bold">
+                    <button onclick="setUserRole('user')" id="role-btn-user" class="px-2.5 py-1 rounded-full bg-ink text-cream transition cursor-pointer">
+                        👤 Empleado
+                    </button>
+                    <button onclick="setUserRole('admin')" id="role-btn-admin" class="px-2.5 py-1 rounded-full text-slate hover:text-ink transition cursor-pointer">
+                        🏢 Admin
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:hidden flex items-center gap-1.5 overflow-x-auto px-4 py-2 bg-sand/60 border-t border-ink/5">
+            <button onclick="switchTab('hoy')" id="mnav-hoy" class="nav-pill active shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold">Dashboard</button>
+            <button onclick="switchTab('videoteca')" id="mnav-videoteca" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold text-slate">Vídeos</button>
+            <button onclick="switchTab('triaje')" id="mnav-triaje" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold text-slate">Mi Perfil</button>
+            <button onclick="switchTab('comunidad')" id="mnav-comunidad" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold text-slate">Comunidad</button>
+            <button onclick="switchTab('sesion')" id="mnav-sesion" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold text-slate">Sesión 1:1</button>
+            <button onclick="switchTab('admin')" id="mnav-admin" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold text-mint-dark">📊 Admin B2B</button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: DASHBOARD PRIORITARIO (GRÁFICO + PAUSA + CALEND.)  -->
+        <!-- ========================================================= -->
+        <section id="tab-hoy" class="space-y-6">
+
+            <!-- Compact Welcome & Quick Status Strip -->
+            <div class="soft-card p-5 sm:p-6 bg-gradient-to-r from-white via-white to-mint-light/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full bg-ink text-cream text-[11px] font-bold" id="active-user-badge">👤 Usuario: Laura M. • Departamento Operaciones</span>
+                        <button onclick="openDailyPainModal(true)" class="px-2.5 py-0.5 rounded-full bg-terra-light text-terra hover:bg-terra hover:text-white text-[11px] font-bold transition cursor-pointer">
+                            ✎ Actualizar dolor de hoy
+                        </button>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-ink tracking-tight">
+                        Tu Panel de Evolución Postural y Pausas Activas
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate">
+                        Seguimiento clínico de <strong>Joaquín López</strong> (Kinesiólogo). Completa tu pausa de 4 minutos y observa cómo mejora tu curva de alivio.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3 bg-cream px-4 py-3 rounded-2xl border border-ink/10 shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-terra-light text-terra flex items-center justify-center font-heading font-extrabold text-lg">
+                        🔥
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-semibold text-slate uppercase tracking-wider">Racha Activa</p>
+                        <p class="text-lg font-heading font-extrabold text-ink"><span id="streak-count">4</span> días • <span class="text-mint-dark text-sm" id="weekly-progress-text">4/5 sem.</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRIORITY #1: INTERACTIVE & EYE-CATCHING PAIN EVOLUTION CHART -->
+            <div class="soft-card p-6 sm:p-7 border-2 border-mint-dark/25 bg-gradient-to-b from-white to-cream/40 space-y-5">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-3 py-1 rounded-full bg-mint-dark text-white text-[11px] font-extrabold uppercase tracking-wider">
+                                ★ Indicador Principal • Escala EVA (0–10)
+                            </span>
+                            <div class="inline-flex bg-sand p-0.5 rounded-full border border-ink/10 text-[11px] font-bold">
+                                <button onclick="setChartRange(7, this)" class="chart-range-btn px-2.5 py-1 rounded-full text-slate hover:text-ink cursor-pointer">7 días</button>
+                                <button onclick="setChartRange(14, this)" class="chart-range-btn active px-2.5 py-1 rounded-full bg-ink text-cream cursor-pointer">14 días</button>
+                                <button onclick="setChartRange(30, this)" class="chart-range-btn px-2.5 py-1 rounded-full text-slate hover:text-ink cursor-pointer">Mes completo</button>
+                            </div>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-ink">Evolución de tu Dolor Postural y Retroalimentación</h2>
+                        <p class="text-xs sm:text-sm text-slate">
+                            Toca o pasa el cursor sobre cualquier punto de la gráfica para inspeccionar tu nivel de dolor, zona y si realizaste tu pausa ese día.
+                        </p>
+                    </div>
+
+                    <!-- KPI Pills -->
+                    <div class="grid grid-cols-3 gap-2.5 shrink-0">
+                        <div class="px-3.5 py-2.5 rounded-2xl bg-cream border border-ink/10 text-center">
+                            <span class="text-slate block text-[10px] font-bold uppercase">Inicio</span>
+                            <span id="eva-stat-initial" class="font-heading font-extrabold text-lg text-terra">7.0</span>
+                        </div>
+                        <div class="px-3.5 py-2.5 rounded-2xl bg-cream border border-ink/10 text-center">
+                            <span class="text-slate block text-[10px] font-bold uppercase">Hoy</span>
+                            <span id="eva-stat-latest" class="font-heading font-extrabold text-lg text-mint-dark">3.0</span>
+                        </div>
+                        <div class="px-3.5 py-2.5 rounded-2xl bg-mint-light/80 border border-mint-dark/40 text-center">
+                            <span class="text-ink block text-[10px] font-bold uppercase">Mejora</span>
+                            <span id="eva-stat-delta" class="font-heading font-extrabold text-lg text-ink">-57%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Chart Wrapper with Floating Tooltip -->
+                <div class="relative w-full bg-white rounded-2xl p-4 sm:p-5 border border-ink/10 shadow-inner">
+                    <div id="chart-tooltip" class="hidden pointer-events-none absolute z-20 bg-ink text-cream px-3.5 py-2.5 rounded-xl shadow-xl text-xs space-y-0.5 transition-all duration-150 min-w-[175px]">
+                        <p id="tt-date" class="font-bold text-mint-light">14 Dic</p>
+                        <p id="tt-eva" class="font-heading font-extrabold text-sm">Dolor EVA: 3 / 10</p>
+                        <p id="tt-zone" class="text-[11px] text-cream/80">Zona: Cuello / Trapecios</p>
+                        <p id="tt-pause" class="text-[11px] font-bold text-mint">✓ Pausa realizada</p>
+                    </div>
+                    <div id="pain-chart-container" class="w-full h-56 sm:h-64"></div>
+                </div>
+
+                <!-- Dynamic Clinical Feedback Banner -->
+                <div id="pain-clinical-feedback" class="p-4 rounded-2xl bg-mint-light/45 border border-mint-dark/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-mint-dark text-white flex items-center justify-center font-bold shrink-0 text-lg shadow-sm">🩺</div>
+                        <div class="space-y-0.5">
+                            <p id="feedback-headline" class="text-sm font-extrabold text-ink">Tendencia favorable: tu sobrecarga postural está bajando</p>
+                            <p id="feedback-body" class="text-xs text-slate leading-relaxed">
+                                Mantener pausas cortas de 4 minutos reduce la fatiga isométrica de trapecios y discos lumbares.
+                            </p>
+                        </div>
+                    </div>
+                    <button onclick="openDailyPainModal(true)" class="shrink-0 px-4 py-2 rounded-xl bg-white hover:bg-sand text-ink border border-ink/15 text-xs font-bold transition cursor-pointer">
+                        Registrar EVA ahora
+                    </button>
+                </div>
+            </div>
+
+            <!-- PRIORITY #2 & #3: TODAY'S ROUTINE + REAL MONTHLY CALENDAR -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Left 5 Cols: Assigned Routine Card -->
+                <div class="lg:col-span-5 soft-card p-6 flex flex-col justify-between space-y-5">
+                    <div class="space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span id="assigned-badge" class="px-3 py-1 rounded-full bg-mint-light text-ink text-xs font-bold">
+                                Ruta Activa • Cervical
+                            </span>
+                            <button onclick="switchTab('triaje')" class="text-xs font-semibold text-mint-dark hover:underline cursor-pointer">
+                                Cambiar perfil →
+                            </button>
+                        </div>
+                        <h2 id="today-routine-title" class="text-xl font-extrabold text-ink">
+                            Descompresión Cervical y Apertura Torácica
+                        </h2>
+                        <p id="today-routine-desc" class="text-xs sm:text-sm text-slate leading-relaxed">
+                            Libera la musculatura suboccipital, moviliza la columna dorsal en silla y descarga la tensión acumulada en hombros.
+                        </p>
+
+                        <div id="today-steps-preview" class="space-y-2 pt-1"></div>
+                    </div>
+
+                    <div class="pt-3 border-t border-ink/10 space-y-3">
+                        <div class="flex items-center justify-between text-xs font-semibold text-slate">
+                            <span>⏱ <strong class="text-ink" id="today-routine-duration">4 min 15 seg</strong></span>
+                            <span>🪑 <strong class="text-ink">En silla / escritorio</strong></span>
+                        </div>
+                        <button onclick="startRecommendedRoutine()" class="w-full px-6 py-3.5 rounded-xl bg-ink hover:bg-ink/90 text-cream font-heading font-bold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                            <span>▶ Iniciar Pausa Guiada Ahora</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right 7 Cols: Real Monthly Calendar -->
+                <div class="lg:col-span-7 soft-card p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-ink">Calendario Mensual de Pausas Activas</h3>
+                            <p class="text-xs text-slate">Muestra el mes actual real. Haz clic en un día para marcar si realizaste o no tu pausa.</p>
+                        </div>
+                        <div class="flex items-center gap-2 bg-sand px-2.5 py-1.5 rounded-xl border border-ink/10 self-start sm:self-auto">
+                            <button onclick="changeCalendarMonth(-1)" class="w-7 h-7 rounded-lg bg-white hover:bg-cream text-ink font-bold text-xs flex items-center justify-center cursor-pointer" title="Mes anterior">◀</button>
+                            <span id="calendar-month-label" class="font-heading font-extrabold text-xs sm:text-sm text-ink min-w-[125px] text-center capitalize">Diciembre 2026</span>
+                            <button onclick="changeCalendarMonth(1)" class="w-7 h-7 rounded-lg bg-white hover:bg-cream text-ink font-bold text-xs flex items-center justify-center cursor-pointer" title="Mes siguiente">▶</button>
+                        </div>
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold bg-cream px-3.5 py-2 rounded-xl border border-ink/5">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="flex items-center gap-1.5 text-ink"><span class="w-3 h-3 rounded-full bg-mint-dark inline-block"></span> Pausa realizada</span>
+                            <span class="flex items-center gap-1.5 text-terra"><span class="w-3 h-3 rounded-full bg-terra-light border border-terra inline-block"></span> No realizada</span>
+                            <span class="flex items-center gap-1.5 text-slate"><span class="w-3 h-3 rounded-full bg-sand border border-ink/20 inline-block"></span> Día futuro</span>
+                        </div>
+                        <span class="text-ink font-bold" id="month-adherence-badge">Adherencia mes: 78%</span>
+                    </div>
+
+                    <!-- Weekday Headers (Lun - Dom) -->
+                    <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-extrabold text-slate uppercase tracking-wider pt-1">
+                        <div>Lun</div>
+                        <div>Mar</div>
+                        <div>Mié</div>
+                        <div>Jue</div>
+                        <div>Vie</div>
+                        <div>Sáb</div>
+                        <div>Dom</div>
+                    </div>
+
+                    <!-- Monthly Grid -->
+                    <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: VIDEOTECA GUIADA (CLINICAL ROUTINES + VIDEO PLAYER)-->
+        <!-- ========================================================= -->
+        <section id="tab-videoteca" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div class="space-y-1">
+                    <h2 class="text-2xl font-extrabold text-ink">Videoteca de Pausas Cortas Guiadas</h2>
+                    <p class="text-sm text-slate">Vídeos prácticos de 3 a 5 minutos organizados por foco clínico. Puedes usar la guía biomecánica v2 o enlazar tus propios vídeos grabados.</p>
+                </div>
+                <div class="flex flex-wrap gap-1.5 bg-sand p-1 rounded-xl">
+                    <button onclick="filterLibrary('all', this)" class="lib-filter active px-3 py-1.5 rounded-lg bg-ink text-cream text-xs font-semibold cursor-pointer">Todas</button>
+                    <button onclick="filterLibrary('cervical', this)" class="lib-filter px-3 py-1.5 rounded-lg text-slate hover:text-ink text-xs font-semibold cursor-pointer">Cuello y Hombros</button>
+                    <button onclick="filterLibrary('dorsal', this)" class="lib-filter px-3 py-1.5 rounded-lg text-slate hover:text-ink text-xs font-semibold cursor-pointer">Espalda Media</button>
+                    <button onclick="filterLibrary('lumbar', this)" class="lib-filter px-3 py-1.5 rounded-lg text-slate hover:text-ink text-xs font-semibold cursor-pointer">Lumbar y Cadera</button>
+                </div>
+            </div>
+
+            <div id="routines-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: TRIAJE POSTURAL INTERACTIVO (PROFILE ASSIGNMENT)   -->
+        <!-- ========================================================= -->
+        <section id="tab-triaje" class="hidden space-y-6">
+            <div class="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-7 soft-card p-6 sm:p-8 space-y-6">
+                    <div class="space-y-2 border-b border-ink/10 pb-4">
+                        <span class="px-3 py-1 rounded-full bg-mint-light text-ink text-xs font-bold">Triaje Clínico Interactivo • 30 seg</span>
+                        <h2 class="text-2xl font-extrabold text-ink">Personaliza tu Ruta de Salud Postural</h2>
+                        <p class="text-sm text-slate">
+                            Selecciona tus síntomas y entorno de trabajo para calcular en tiempo real tu pauta recomendada.
+                        </p>
+                    </div>
+
+                    <form id="triage-form" onsubmit="submitTriage(event)" class="space-y-5">
+                        <div class="space-y-2">
+                            <label class="block text-sm font-bold text-ink">1. ¿Dónde sientes mayor sobrecarga o rigidez al final del día?</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="painArea" value="cervical" class="peer sr-only" checked onchange="updateTriageLivePreview()">
+                                    <div class="p-3.5 rounded-xl border-2 border-ink/10 peer-checked:border-mint-dark peer-checked:bg-mint-light/30 transition h-full">
+                                        <p class="font-bold text-sm text-ink">Cuello y Trapecios</p>
+                                        <p class="text-xs text-slate mt-0.5">Tensión nuca, cefalea tensional u hombros cargados.</p>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="painArea" value="dorsal" class="peer sr-only" onchange="updateTriageLivePreview()">
+                                    <div class="p-3.5 rounded-xl border-2 border-ink/10 peer-checked:border-mint-dark peer-checked:bg-mint-light/30 transition h-full">
+                                        <p class="font-bold text-sm text-ink">Espalda Alta / Dorsal</p>
+                                        <p class="text-xs text-slate mt-0.5">Rigidez entre escápulas o postura encorvada.</p>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="painArea" value="lumbar" class="peer sr-only" onchange="updateTriageLivePreview()">
+                                    <div class="p-3.5 rounded-xl border-2 border-ink/10 peer-checked:border-mint-dark peer-checked:bg-mint-light/30 transition h-full">
+                                        <p class="font-bold text-sm text-ink">Zona Lumbar / Cadera</p>
+                                        <p class="text-xs text-slate mt-0.5">Pesadez lumbar baja al pasar horas sentado.</p>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="block text-sm font-bold text-ink">2. ¿Qué señales notas durante la jornada?</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="triage-symptoms">
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-ink/15 bg-cream/60 cursor-pointer hover:bg-sand/50 transition">
+                                    <input type="checkbox" value="rigidez_matinal" checked onchange="updateTriageLivePreview()" class="rounded accent-mint-dark">
+                                    <span class="text-xs font-semibold text-ink">Rigidez al girar el cuello o mirar lados</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-ink/15 bg-cream/60 cursor-pointer hover:bg-sand/50 transition">
+                                    <input type="checkbox" value="cierre_pecho" onchange="updateTriageLivePreview()" class="rounded accent-mint-dark">
+                                    <span class="text-xs font-semibold text-ink">Hombros adelantados y pecho cerrado</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-ink/15 bg-cream/60 cursor-pointer hover:bg-sand/50 transition">
+                                    <input type="checkbox" value="fatiga_sentado" onchange="updateTriageLivePreview()" class="rounded accent-mint-dark">
+                                    <span class="text-xs font-semibold text-ink">Molestia al llevar +2h sentado sin parar</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-ink/15 bg-cream/60 cursor-pointer hover:bg-sand/50 transition">
+                                    <input type="checkbox" value="tension_tarde" onchange="updateTriageLivePreview()" class="rounded accent-mint-dark">
+                                    <span class="text-xs font-semibold text-ink">Sobrecarga creciente por la tarde</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-bold text-ink">3. Horas frente al ordenador:</label>
+                                <select id="triage-hours" onchange="updateTriageLivePreview()" class="w-full p-3 rounded-xl border border-ink/15 bg-cream text-sm font-medium text-ink focus:outline-none focus:border-mint-dark">
+                                    <option value="6">Entre 5 y 7 horas/día</option>
+                                    <option value="8" selected>8 horas (jornada estándar)</option>
+                                    <option value="10">Más de 9 horas/día</option>
+                                </select>
+                            </div>
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-bold text-ink">4. Modalidad preferida:</label>
+                                <select id="triage-setting" onchange="updateTriageLivePreview()" class="w-full p-3 rounded-xl border border-ink/15 bg-cream text-sm font-medium text-ink focus:outline-none focus:border-mint-dark">
+                                    <option value="chair" selected>Discreta en mi silla</option>
+                                    <option value="standing">Silla + de pie junto al escritorio</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 rounded-xl bg-ink hover:bg-ink/90 text-cream font-heading font-bold text-sm shadow-md transition cursor-pointer">
+                            Aplicar Esta Ruta a Mi Plan Diario
+                        </button>
+                    </form>
+                </div>
+
+                <div class="lg:col-span-5 soft-card p-6 bg-gradient-to-b from-white to-mint-light/30 space-y-4 sticky top-24">
+                    <span class="px-3 py-1 rounded-full bg-ink text-cream text-[11px] font-bold">Diagnóstico Postural en Vivo</span>
+                    <h3 id="triage-preview-title" class="text-xl font-extrabold text-ink">Ruta Cervical y Trapecios</h3>
+                    <p id="triage-preview-rationale" class="text-xs text-slate leading-relaxed">
+                        Prioriza la descompresión suboccipital y la movilidad de trapecio superior para aliviar la carga acumulada frente al monitor.
+                    </p>
+
+                    <div class="p-3.5 rounded-2xl bg-white border border-ink/10 space-y-2">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate font-semibold">Frecuencia sugerida:</span>
+                            <span id="triage-preview-freq" class="font-bold text-mint-dark">2 micro-pausas / día</span>
+                        </div>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate font-semibold">Duración por bloque:</span>
+                            <span id="triage-preview-dur" class="font-bold text-ink">4 min 15 seg</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <p class="text-xs font-bold text-ink">Ejercicios incluidos en esta pauta:</p>
+                        <div id="triage-preview-steps" class="space-y-1.5"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 4: COMUNIDAD & MURO DE TESTIMONIOS                    -->
+        <!-- ========================================================= -->
+        <section id="tab-comunidad" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 space-y-4">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-ink">Experiencias del Grupo Piloto</h2>
+                        <p class="text-sm text-slate">Resultados reales de profesionales de oficina que incorporaron pausas de 4 minutos a su rutina.</p>
+                    </div>
+                    <div id="testimonials-list" class="space-y-4"></div>
+                </div>
+
+                <div class="lg:col-span-5">
+                    <div class="soft-card p-6 space-y-4 sticky top-24">
+                        <h3 class="text-lg font-extrabold text-ink">Comparte tu Experiencia</h3>
+                        <p class="text-xs text-slate">
+                            ¿Has probado las pausas activas del programa? Tu testimonio ayuda a otros trabajadores de oficina a dar el paso.
+                        </p>
+
+                        <form onsubmit="submitTestimonial(event)" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-bold text-ink mb-1">Tu nombre o iniciales (Opcional)</label>
+                                <input type="text" id="rev-name" placeholder="Ej. Laura M. (o deja vacío)" class="w-full p-2.5 rounded-xl border border-ink/15 bg-cream text-sm focus:outline-none focus:border-mint-dark">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-ink mb-1">Puesto / Sector (Opcional)</label>
+                                <input type="text" id="rev-role" placeholder="Ej. Analista financiero, Teletrabajo..." class="w-full p-2.5 rounded-xl border border-ink/15 bg-cream text-sm focus:outline-none focus:border-mint-dark">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-ink mb-1">¿Cuál era tu molestia y qué cambio has notado?</label>
+                                <textarea id="rev-text" required rows="3" placeholder="Ej. Terminaba el día con mucha carga en el cuello y con la pausa de 4 minutos noto la nuca mucho más ligera..." class="w-full p-2.5 rounded-xl border border-ink/15 bg-cream text-sm focus:outline-none focus:border-mint-dark"></textarea>
+                            </div>
+
+                            <label class="flex items-start gap-2 text-xs text-slate cursor-pointer pt-1">
+                                <input type="checkbox" required class="mt-0.5 rounded accent-mint-dark">
+                                <span>Autorizo publicar este comentario en el muro del programa PausaActiva (100% libre de spam y sin cesión de datos).</span>
+                            </label>
+
+                            <button type="submit" class="w-full py-3 rounded-xl bg-mint-dark hover:bg-mint-dark/90 text-white font-heading font-bold text-sm transition cursor-pointer">
+                                Publicar Testimonio
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 5: SESIÓN DE VALORACIÓN 1:1 CON JOAQUÍN               -->
+        <!-- ========================================================= -->
+        <section id="tab-sesion" class="hidden space-y-6">
+            <div class="max-w-4xl mx-auto soft-card p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                <div class="md:col-span-7 space-y-4">
+                    <span class="px-3 py-1 rounded-full bg-terra-light text-terra text-xs font-bold">Acompañamiento Profesional</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-ink">
+                        ¿Dolor persistente o dudas sobre tu ergonomía?
+                    </h2>
+                    <p class="text-sm text-slate leading-relaxed">
+                        Soy <strong>Joaquín López</strong>, kinesiólogo ejerciendo en España. Si las pausas generales no son suficientes o tienes una molestia específica de cuello, hombro o espalda, podemos realizar una <strong>valoración online individual de 15–20 minutos</strong> para ajustar tu puesto y tu pauta clínica.
+                    </p>
+                    <ul class="space-y-2 text-sm text-ink font-medium">
+                        <li class="flex items-center gap-2"><span class="text-mint-dark font-bold">✓</span> Revisión visual de altura de pantalla, silla y postura</li>
+                        <li class="flex items-center gap-2"><span class="text-mint-dark font-bold">✓</span> Selección personalizada de ejercicios terapéuticos</li>
+                        <li class="flex items-center gap-2"><span class="text-mint-dark font-bold">✓</span> Seguimiento cercano para evitar recaídas</li>
+                    </ul>
+                    <div class="pt-2 flex flex-wrap gap-3">
+                        <a href="https://instagram.com/joakine.lopez" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl bg-ink hover:bg-ink/90 text-cream font-heading font-bold text-sm transition">
+                            Contactar por Instagram (@joakine.lopez)
+                        </a>
+                        <button onclick="openBookingModal()" class="px-5 py-3 rounded-xl bg-mint-light hover:bg-mint/40 text-ink font-heading font-bold text-sm transition cursor-pointer">
+                            Solicitar Plaza Grupo Piloto
+                        </button>
+                    </div>
+                </div>
+
+                <div class="md:col-span-5 bg-cream p-6 rounded-2xl border border-ink/10 space-y-4 text-center">
+                    <div class="w-20 h-20 rounded-full bg-mint-dark text-white font-heading font-extrabold text-2xl flex items-center justify-center mx-auto shadow-md">
+                        JL
+                    </div>
+                    <div>
+                        <h3 class="font-heading font-extrabold text-lg text-ink">Joaquín López</h3>
+                        <p class="text-xs font-semibold text-mint-dark">Kinesiólogo • Salud Postural & Oficina</p>
+                        <p class="text-xs text-slate mt-1">España • @joakine.lopez</p>
+                    </div>
+                    <p class="text-xs text-slate italic leading-relaxed">
+                        "El mejor ejercicio para el trabajador de oficina no es el más complejo, sino el que realmente logra hacer cada día sin interrumpir su trabajo."
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 6: PANEL ADMINISTRADOR CORPORATIVO (ESTADÍSTICAS B2B) -->
+        <!-- ========================================================= -->
+        <section id="tab-admin" class="hidden space-y-6">
+            <!-- Admin Header & Export -->
+            <div class="soft-card p-6 sm:p-7 bg-gradient-to-br from-ink via-ink to-[#1E3A5F] text-cream flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                <div class="space-y-1.5 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-mint-dark/30 border border-mint/40 text-mint-light text-xs font-bold">
+                        <span>🏢 Portal Administrador Corporativo (B2B) • Datos Agregados y Anonimizados</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                        Informe Ejecutivo de Salud Postural en Empresa
+                    </h2>
+                    <p class="text-xs sm:text-sm text-cream/80 leading-relaxed">
+                        Métricas de impacto clínico, adherencia por departamentos y reducción del dolor musculoesquelético para presentar a Dirección y Prevención de Riesgos Laborales (PRL).
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <select id="admin-dept-filter" onchange="renderAdminDashboard()" class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-cream text-xs font-bold focus:outline-none">
+                        <option value="all" class="text-ink">Todos los Departamentos (48 emp.)</option>
+                        <option value="Operaciones" class="text-ink">Operaciones (18 emp.)</option>
+                        <option value="Tecnología" class="text-ink">Tecnología / IT (14 emp.)</option>
+                        <option value="Administración" class="text-ink">Administración y Finanzas (16 emp.)</option>
+                    </select>
+                    <button onclick="exportCorporateCSV()" class="px-4 py-2.5 rounded-xl bg-mint-dark hover:bg-mint text-white font-heading font-bold text-xs shadow-md transition cursor-pointer">
+                        ⬇ Exportar Informe CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 Executive KPIs -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="soft-card p-5 space-y-1">
+                    <span class="text-[11px] font-bold uppercase text-slate">Participación Activa</span>
+                    <p class="text-2xl sm:text-3xl font-heading font-extrabold text-ink" id="adm-kpi-participation">85.4%</p>
+                    <p class="text-xs font-semibold text-mint-dark" id="adm-kpi-users">41 de 48 empleados activos</p>
+                </div>
+                <div class="soft-card p-5 space-y-1">
+                    <span class="text-[11px] font-bold uppercase text-slate">Adherencia a Pausas</span>
+                    <p class="text-2xl sm:text-3xl font-heading font-extrabold text-ink" id="adm-kpi-adherence">78.2%</p>
+                    <p class="text-xs font-semibold text-mint-dark">+14% vs semana anterior</p>
+                </div>
+                <div class="soft-card p-5 space-y-1">
+                    <span class="text-[11px] font-bold uppercase text-slate">Reducción Dolor (EVA)</span>
+                    <p class="text-2xl sm:text-3xl font-heading font-extrabold text-mint-dark" id="adm-kpi-eva-drop">-46.8%</p>
+                    <p class="text-xs font-semibold text-slate" id="adm-kpi-eva-range">De 6.2/10 a 3.3/10 promedio</p>
+                </div>
+                <div class="soft-card p-5 space-y-1">
+                    <span class="text-[11px] font-bold uppercase text-slate">Pausas Completadas (Mes)</span>
+                    <p class="text-2xl sm:text-3xl font-heading font-extrabold text-ink" id="adm-kpi-sessions">612</p>
+                    <p class="text-xs font-semibold text-slate">~42 horas de prevención activa</p>
+                </div>
+            </div>
+
+            <!-- Department Breakdown & Pain Zone Distribution -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left 7 Cols: Department Performance Table -->
+                <div class="lg:col-span-7 soft-card p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-ink">Rendimiento y Alivio por Departamento</h3>
+                            <p class="text-xs text-slate">Comparativa de cumplimiento de pausas y evolución de molestia media (EVA).</p>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="border-b border-ink/10 text-slate uppercase text-[10px]">
+                                    <th class="py-2.5 pr-3">Departamento</th>
+                                    <th class="py-2.5 px-2">Activos</th>
+                                    <th class="py-2.5 px-2">Adherencia</th>
+                                    <th class="py-2.5 px-2">EVA Inicial</th>
+                                    <th class="py-2.5 px-2">EVA Actual</th>
+                                    <th class="py-2.5 pl-2 text-right">Mejora</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-dept-table" class="divide-y divide-ink/5 font-medium"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right 5 Cols: Anatomical Zone Prevalence -->
+                <div class="lg:col-span-5 soft-card p-6 space-y-4">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-ink">Distribución de Molestias en Plantilla</h3>
+                        <p class="text-xs text-slate">Zonas anatómicas reportadas en el check-in diario obligatorio.</p>
+                    </div>
+
+                    <div id="admin-zones-bars" class="space-y-4 pt-1"></div>
+
+                    <div class="p-3.5 rounded-xl bg-cream border border-ink/10 text-[11px] text-slate space-y-1">
+                        <p class="font-bold text-ink">🛡️ Cumplimiento RGPD / Privacidad Laboral</p>
+                        <p>La empresa visualiza exclusivamente métricas estadísticas agregadas. Los registros individuales de salud permanecen protegidos bajo secreto profesional sanitario.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MANDATORY DAILY PAIN CHECK-IN MODAL (ONLY FOR EMPLOYEES / PATIENTS)   -->
+    <!-- ===================================================================== -->
+    <div id="daily-pain-modal" class="fixed inset-0 z-50 hidden bg-ink/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl border border-ink/10 p-6 sm:p-8 space-y-5">
+            <div class="flex items-start justify-between gap-3">
+                <div class="space-y-1">
+                    <span class="px-3 py-1 rounded-full bg-mint-light text-ink text-[11px] font-extrabold uppercase tracking-wider">
+                        Check-in Clínico Diario • Paso Obligatorio
+                    </span>
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-ink">¿Cómo sientes tu espalda y cuello hoy?</h3>
+                    <p class="text-xs text-slate">
+                        Antes de acceder a tu panel y pausas guiadas, registra tu nivel de molestia actual (0 a 10) para actualizar tu evolución.
+                    </p>
+                </div>
+                <button id="btn-close-pain-modal" onclick="closeDailyPainModal()" class="hidden w-8 h-8 rounded-full bg-sand text-ink font-bold items-center justify-center cursor-pointer">✕</button>
+            </div>
+
+            <!-- EVA Slider -->
+            <div class="p-4 rounded-2xl bg-cream border border-ink/10 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate uppercase">Nivel de Dolor / Rigidez (EVA):</span>
+                    <span id="modal-eva-badge" class="px-3.5 py-1 rounded-xl bg-ink text-cream font-heading font-extrabold text-base">4 / 10</span>
+                </div>
+                <input type="range" id="modal-eva-slider" min="0" max="10" value="4" oninput="updateModalEvaLabel(this.value)" class="w-full">
+                <div class="flex justify-between text-[11px] font-semibold text-slate">
+                    <span>0 • Sin molestia</span>
+                    <span id="modal-eva-descriptor" class="text-ink font-bold">Molestia moderada</span>
+                    <span>10 • Dolor intenso</span>
+                </div>
+            </div>
+
+            <!-- Anatomical Zone -->
+            <div class="space-y-2">
+                <label class="text-xs font-bold text-ink block">¿Dónde notas mayor sobrecarga hoy?</label>
+                <div class="grid grid-cols-3 gap-2.5" id="modal-zone-selector">
+                    <button type="button" onclick="selectModalZone('Cuello / Trapecios', this)" class="mzone-btn active py-2.5 px-2 rounded-xl border-2 border-ink bg-ink text-cream text-xs font-bold transition cursor-pointer">Cuello / Nuca</button>
+                    <button type="button" onclick="selectModalZone('Espalda Alta / Dorsal', this)" class="mzone-btn py-2.5 px-2 rounded-xl border-2 border-ink/15 bg-cream text-ink text-xs font-bold hover:bg-sand transition cursor-pointer">Espalda Alta</button>
+                    <button type="button" onclick="selectModalZone('Zona Lumbar', this)" class="mzone-btn py-2.5 px-2 rounded-xl border-2 border-ink/15 bg-cream text-ink text-xs font-bold hover:bg-sand transition cursor-pointer">Zona Lumbar</button>
+                </div>
+            </div>
+
+            <button onclick="confirmDailyPainModal()" class="w-full py-3.5 rounded-xl bg-mint-dark hover:bg-mint-dark/90 text-white font-heading font-extrabold text-sm shadow-lg transition cursor-pointer">
+                Guardar y Entrar a Mi Dashboard →
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- GUIDED VIDEO PLAYER MODAL (CANVAS BIOMECHANICAL ENGINE v2 + REAL URL) -->
+    <!-- ===================================================================== -->
+    <div id="video-player-modal" class="fixed inset-0 z-50 hidden bg-ink/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-white w-full max-w-4xl rounded-3xl overflow-hidden shadow-2xl border border-ink/10 flex flex-col max-h-[92vh]">
+            <div class="px-5 py-4 bg-cream border-b border-ink/10 flex items-center justify-between gap-3">
+                <div>
+                    <span id="player-badge" class="text-[11px] font-bold uppercase tracking-wider text-mint-dark">Pausa Activa Guiada</span>
+                    <h3 id="player-routine-title" class="text-lg font-extrabold text-ink leading-tight">Título de la Rutina</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleCustomVideoDrawer()" class="px-3 py-1.5 rounded-xl bg-sand hover:bg-sand/80 text-ink text-xs font-bold transition cursor-pointer" title="Enlazar vídeo grabado de YouTube o Vimeo">
+                        🎥 Usar mi Vídeo Real
+                    </button>
+                    <button onclick="closeVideoPlayer()" class="w-9 h-9 rounded-full bg-ink/10 hover:bg-ink/20 text-ink font-bold flex items-center justify-center transition cursor-pointer">
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <div id="custom-url-drawer" class="hidden px-5 py-3 bg-sand/90 border-b border-ink/10 flex flex-col sm:flex-row items-center gap-2">
+                <input type="url" id="custom-video-input" placeholder="Pega aquí el enlace de YouTube, Vimeo o MP4 de esta rutina..." class="flex-1 w-full px-3 py-2 rounded-xl bg-white border border-ink/15 text-xs text-ink focus:outline-none">
+                <div class="flex gap-2 w-full sm:w-auto">
+                    <button onclick="applyCustomVideoUrl()" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-mint-dark text-white text-xs font-bold cursor-pointer">Cargar Vídeo</button>
+                    <button onclick="clearCustomVideoUrl()" class="px-3 py-2 rounded-xl bg-white text-slate text-xs font-semibold border border-ink/15 cursor-pointer">Volver a Guía</button>
+                </div>
+            </div>
+
+            <div class="relative bg-[#F5EFE6] flex-1 min-h-[270px] sm:min-h-[340px] flex flex-col items-center justify-center overflow-hidden">
+                <div id="external-video-wrapper" class="hidden w-full h-full min-h-[300px]">
+                    <iframe id="external-video-frame" class="w-full h-full min-h-[300px]" src="" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+                </div>
+
+                <div id="canvas-guide-wrapper" class="w-full h-full flex flex-col items-center justify-center relative p-3">
+                    <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none z-10">
+                        <span id="step-pill" class="px-3 py-1 rounded-full bg-white/95 text-ink text-xs font-extrabold shadow-sm border border-ink/10">
+                            Ejercicio 1 de 3
+                        </span>
+                        <span id="plane-pill" class="px-3 py-1 rounded-full bg-ink/85 text-cream text-[11px] font-bold shadow-sm">
+                            Plano Sagital • Vista Lateral
+                        </span>
+                        <span id="breathing-pill" class="px-3 py-1 rounded-full bg-mint-dark text-white text-xs font-bold shadow-sm">
+                            Inhala por la nariz...
+                        </span>
+                    </div>
+
+                    <canvas id="exercise-canvas" class="w-full max-w-[660px] h-[270px] sm:h-[310px] rounded-2xl"></canvas>
+
+                    <div class="absolute bottom-3 left-4 right-4 text-center pointer-events-none">
+                        <span id="exercise-cue-banner" class="inline-block px-4 py-1.5 rounded-full bg-ink/90 text-cream text-xs sm:text-sm font-semibold shadow-md">
+                            Mantén los hombros lejos de las orejas y desliza el mentón suavemente atrás
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-5 bg-white border-t border-ink/10 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h4 id="current-exercise-name" class="text-base sm:text-lg font-extrabold text-ink">Retracción Cervical Controlada</h4>
+                        <p id="current-exercise-instruction" class="text-xs sm:text-sm text-slate mt-0.5">
+                            Desliza la cabeza suavemente hacia atrás sin inclinar la barbilla arriba ni abajo. Sostén 3 segundos y relaja.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                        <button onclick="toggleSpeed()" id="btn-speed-toggle" class="px-3 py-1.5 rounded-xl bg-sand text-ink text-xs font-bold border border-ink/10 cursor-pointer" title="Ajustar ritmo del movimiento">
+                            Terapéutico 1x
+                        </button>
+                        <div class="text-right">
+                            <span class="text-[10px] uppercase font-bold text-slate block">Restante</span>
+                            <span id="step-timer-display" class="font-heading font-extrabold text-xl text-ink tabular-nums">00:45</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="w-full h-2 bg-sand rounded-full overflow-hidden">
+                    <div id="step-progress-bar" class="h-full bg-mint-dark transition-all duration-300" style="width: 0%"></div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <button onclick="prevStep()" class="px-4 py-2 rounded-xl bg-cream hover:bg-sand text-ink text-xs font-bold border border-ink/10 transition cursor-pointer">
+                        ← Anterior
+                    </button>
+
+                    <div class="flex items-center gap-2">
+                        <button onclick="togglePlayPause()" id="btn-play-pause" class="px-6 py-2.5 rounded-xl bg-ink hover:bg-ink/90 text-cream font-heading font-bold text-sm transition cursor-pointer">
+                            ⏸ Pausar
+                        </button>
+                        <button onclick="toggleSound()" id="btn-sound" class="px-3 py-2.5 rounded-xl bg-sand text-ink text-xs font-bold cursor-pointer" title="Sonido guía de transición">
+                            🔔
+                        </button>
+                    </div>
+
+                    <button onclick="nextStep()" id="btn-next-step" class="px-4 py-2 rounded-xl bg-mint-dark hover:bg-mint-dark/90 text-white text-xs font-bold transition cursor-pointer">
+                        Siguiente →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PILOT BOOKING MODAL                                                   -->
+    <!-- ===================================================================== -->
+    <div id="booking-modal" class="fixed inset-0 z-50 hidden bg-ink/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-extrabold text-ink">Acceso Grupo Piloto PausaActiva</h3>
+                <button onclick="closeBookingModal()" class="w-8 h-8 rounded-full bg-sand text-ink font-bold cursor-pointer">✕</button>
+            </div>
+            <p class="text-xs text-slate leading-relaxed">
+                Déjanos tu contacto si deseas recibir las novedades del programa o solicitar una valoración personalizada. <strong>Dejar tus datos es 100% voluntario y libre de spam.</strong>
+            </p>
+            <form onsubmit="submitPilotLead(event)" class="space-y-3">
+                <input type="text" placeholder="Tu nombre (Opcional)" class="w-full p-3 rounded-xl border border-ink/15 bg-cream text-sm">
+                <input type="email" required placeholder="Tu correo electrónico" class="w-full p-3 rounded-xl border border-ink/15 bg-cream text-sm">
+                <select class="w-full p-3 rounded-xl border border-ink/15 bg-cream text-sm text-ink">
+                    <option>Quiero probar las pausas guiadas del programa</option>
+                    <option>Me interesa una sesión individual 1:1 de ergonomía y dolor</option>
+                </select>
+                <button type="submit" class="w-full py-3 rounded-xl bg-ink text-cream font-heading font-bold text-sm cursor-pointer">
+                    Solicitar Acceso
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC & BIOMECHANICAL VIDEO ENGINE v2          -->
+    <!-- ===================================================================== -->
+    <script>
+        // ------------------------------------------------------------------
+        // 1. CLINICAL EXERCISE & ROUTINE DATABASE
+        // ------------------------------------------------------------------
+        const exerciseCatalog = {
+            cervical_retraction: {
+                id: 'cervical_retraction',
+                name: 'Retracción Cervical Controlada (Chin Tuck)',
+                muscles: 'Suboccipitales y flexores profundos',
+                planeLabel: 'Plano Sagital • Vista Lateral Cercana',
+                seconds: 45,
+                reps: 5,
+                anim: 'cervical_retraction',
+                standing: false,
+                cue: 'Desliza el mentón hacia atrás sin levantar la barbilla',
+                instructions: 'Con mirada horizontal al frente, desliza suavemente el cráneo hacia atrás alargando la nuca. Sostén 3 segundos respirando lento y vuelve al centro sin forzar.'
+            },
+            cervical_tilt: {
+                id: 'cervical_tilt',
+                name: 'Inclinación Lateral Cervical Suave',
+                muscles: 'Trapecio superior y escalenos',
+                planeLabel: 'Plano Frontal • Vista Frontal Simétrica',
+                seconds: 45,
+                reps: 4,
+                anim: 'cervical_tilt',
+                standing: false,
+                cue: 'Mantén el hombro opuesto descendido',
+                instructions: 'De frente, inclina suavemente la oreja hacia un hombro manteniendo ambos hombros estables y lejos de las orejas. Realiza movimientos amplios, lentos y sin tirones.'
+            },
+            scapular_circles: {
+                id: 'scapular_circles',
+                name: 'Apertura Escapular y Retracción de Hombros',
+                muscles: 'Escápulas, trapecio medio y pectoral',
+                planeLabel: 'Vista 3/4 + Plano Posterior Escapular',
+                seconds: 45,
+                reps: 6,
+                anim: 'scapular_circles',
+                standing: false,
+                cue: 'Eleva, junta escápulas atrás abriendo pecho y desciende',
+                instructions: 'Eleva suavemente los hombros, llévalos hacia atrás juntando escápulas (observa el plano posterior) y desciéndelos con control en cada exhalación.'
+            },
+            seated_cat_cow: {
+                id: 'seated_cat_cow',
+                name: 'Movilidad Segmentaria de Columna (Cat-Cow)',
+                muscles: 'Cadena espinal: pelvis, lumbar, dorsal y cervical',
+                planeLabel: 'Plano Sagital • Onda Segmentaria 5 Bloques',
+                seconds: 50,
+                reps: 6,
+                anim: 'seated_cat_cow',
+                standing: false,
+                cue: 'Inicia en pelvis y propaga vértebra a vértebra hasta cuello',
+                instructions: 'Inicia el movimiento desde la pelvis (retroversión/anteversión) y deja que la onda avance segmento a segmento por zona lumbar, dorsal y cervical en coordinación con la respiración.'
+            },
+            thoracic_rotation: {
+                id: 'thoracic_rotation',
+                name: 'Rotación Torácica Activa',
+                muscles: 'Rotadores dorsales, oblicuos y cintura escapular',
+                planeLabel: 'Plano Transversal • Vista Frontal / 3/4',
+                seconds: 45,
+                reps: 5,
+                anim: 'thoracic_rotation',
+                standing: false,
+                cue: 'Pelvis estable al frente; rota caja torácica y mirada',
+                instructions: 'Mantén las rodillas y caderas apuntando al frente mientras rotas ampliamente la caja torácica y los hombros hacia un lado y luego hacia el otro siguiendo la apertura con la mirada.'
+            },
+            seated_piriformis: {
+                id: 'seated_piriformis',
+                name: 'Descarga Lumbar y Flexión de Cadera',
+                muscles: 'Glúteo medio, piramidal y zona lumbar',
+                planeLabel: 'Plano Sagital • Bisagra de Cadera en Silla',
+                seconds: 50,
+                reps: 4,
+                anim: 'seated_piriformis',
+                standing: false,
+                cue: 'Bisagra amplia desde la cadera manteniendo espalda larga',
+                instructions: 'Apoya bien ambos pies en el suelo e inclina el tronco hacia delante desde la cadera con amplitud cómoda, descomprimiendo la zona lumbar al exhalar.'
+            },
+            air_squat: {
+                id: 'air_squat',
+                name: 'Descompresión Lumbar y Sentadilla de Pie',
+                muscles: 'Cuádriceps, glúteos y estabilizadores lumbares',
+                planeLabel: 'Plano Sagital • De Pie (Sin Silla)',
+                seconds: 50,
+                reps: 6,
+                anim: 'air_squat',
+                standing: true,
+                cue: 'De pie sin silla: cadera atrás y espalda neutra',
+                instructions: 'De pie junto al escritorio (sin silla), lleva la cadera hacia atrás y abajo de forma amplia y controlada, elevando los brazos al frente para equilibrar el tronco.'
+            }
+        };
+
+        const routinesData = [
+            {
+                id: 'rutina-cervical',
+                category: 'cervical',
+                categoryName: 'Cuello y Trapecios',
+                title: 'Descompresión Cervical y Apertura Torácica',
+                duration: '4 min 15 seg',
+                level: 'En silla • Discreta',
+                description: 'Libera la musculatura suboccipital y descarga la tensión acumulada en trapecios tras mirar pantallas.',
+                steps: [
+                    exerciseCatalog.cervical_retraction,
+                    exerciseCatalog.cervical_tilt,
+                    exerciseCatalog.scapular_circles
+                ]
+            },
+            {
+                id: 'rutina-dorsal',
+                category: 'dorsal',
+                categoryName: 'Espalda Alta / Dorsal',
+                title: 'Movilidad Torácica Anti-Encorvamiento',
+                duration: '4 min 40 seg',
+                level: 'En silla • Oficina',
+                description: 'Devuelve extensión y rotación a la columna dorsal rígida por el uso continuo de teclado y ratón.',
+                steps: [
+                    exerciseCatalog.scapular_circles,
+                    exerciseCatalog.seated_cat_cow,
+                    exerciseCatalog.thoracic_rotation
+                ]
+            },
+            {
+                id: 'rutina-lumbar',
+                category: 'lumbar',
+                categoryName: 'Zona Lumbar y Cadera',
+                title: 'Descarga Lumbar y Activación Glútea',
+                duration: '5 min 00 seg',
+                level: 'Silla + De Pie',
+                description: 'Alivia la compresión de discos lumbares tras permanecer sentado más de 2 horas seguidas.',
+                steps: [
+                    exerciseCatalog.seated_cat_cow,
+                    exerciseCatalog.seated_piriformis,
+                    exerciseCatalog.air_squat
+                ]
+            },
+            {
+                id: 'rutina-express',
+                category: 'cervical',
+                categoryName: 'Express Entre Reuniones',
+                title: 'Reset Postural Express de 3 Minutos',
+                duration: '3 min 00 seg',
+                level: '100% En silla',
+                description: 'Pausa rápida entre videollamadas para oxigenar cuello, hombros y zona dorsal sin levantarte.',
+                steps: [
+                    exerciseCatalog.cervical_retraction,
+                    exerciseCatalog.thoracic_rotation
+                ]
+            }
+        ];
+
+        // ------------------------------------------------------------------
+        // 2. APPLICATION STATE & ROLE MANAGEMENT (USER VS ADMIN)
+        // ------------------------------------------------------------------
+        let currentRole = 'user'; // 'user' (empleado/paciente) | 'admin' (administrador empresa)
+        let chartRangeDays = 14;
+        let calViewYear = new Date().getFullYear();
+        let calViewMonth = new Date().getMonth();
+
+        let appState = {
+            assignedProfile: 'cervical',
+            selectedZone: 'Cuello / Trapecios',
+            completedDates: [],
+            missedDates: [],
+            painLogs: {}, // { 'YYYY-MM-DD': { eva: 4, zone: 'Cuello / Trapecios' } }
+            customVideos: {},
+            testimonials: [
+                {
+                    name: 'Carlos R.',
+                    role: 'Desarrollador de Software • Teletrabajo',
+                    text: 'Terminaba cada tarde con un nudo fijo entre el cuello y el omóplato derecho. Hacer la pausa de 4 minutos antes de comer me ha bajado la rigidez de un 7 a un 2 en dos semanas.',
+                    date: 'Hace 3 días'
+                },
+                {
+                    name: 'Elena G.',
+                    role: 'Gestión Administrativa • Oficina',
+                    text: 'Me encanta que sean vídeos cortos y sin tener que tirarme al suelo en la oficina. La retracción cervical y la rotación torácica son súper fáciles de seguir.',
+                    date: 'Hace 1 semana'
+                },
+                {
+                    name: 'Marta V.',
+                    role: 'Consultora • Madrid',
+                    text: 'Probé el programa piloto porque tenía mucha sobrecarga lumbar al final de la jornada. Tener el recordatorio y marcar el calendario me ha ayudado a ser constante por primera vez.',
+                    date: 'Hace 2 semanas'
+                }
+            ]
+        };
+
+        function formatDateISO(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function initApp() {
+            const saved = localStorage.getItem('pausaActivaState_v2');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    appState = { ...appState, ...parsed };
+                } catch (e) {}
+            } else {
+                // Seed realistic prior days (leaving TODAY empty so the mandatory modal triggers for user)
+                const today = new Date();
+                const sampleHistory = [
+                    { offset: 12, eva: 7, zone: 'Cuello / Trapecios', done: true },
+                    { offset: 11, eva: 7, zone: 'Cuello / Trapecios', done: false },
+                    { offset: 10, eva: 6, zone: 'Cuello / Trapecios', done: true },
+                    { offset: 8,  eva: 6, zone: 'Espalda Alta / Dorsal', done: true },
+                    { offset: 7,  eva: 5, zone: 'Cuello / Trapecios', done: true },
+                    { offset: 5,  eva: 5, zone: 'Zona Lumbar', done: false },
+                    { offset: 4,  eva: 4, zone: 'Cuello / Trapecios', done: true },
+                    { offset: 3,  eva: 4, zone: 'Cuello / Trapecios', done: true },
+                    { offset: 2,  eva: 3, zone: 'Cuello / Trapecios', done: true },
+                    { offset: 1,  eva: 3, zone: 'Cuello / Trapecios', done: true }
+                ];
+                sampleHistory.forEach(item => {
+                    const d = new Date(today);
+                    d.setDate(today.getDate() - item.offset);
+                    const iso = formatDateISO(d);
+                    appState.painLogs[iso] = { eva: item.eva, zone: item.zone };
+                    if (item.done) appState.completedDates.push(iso);
+                    else appState.missedDates.push(iso);
+                });
+            }
+
+            renderDashboard();
+            renderPainChart();
+            renderCalendar();
+            renderLibrary('all');
+            renderTestimonials();
+            renderAdminDashboard();
+            updateTriageLivePreview();
+
+            // Check mandatory check-in for Employee/Patient role
+            checkMandatoryUserPainModal();
+        }
+
+        function saveState() {
+            localStorage.setItem('pausaActivaState_v2', JSON.stringify(appState));
+        }
+
+        // ------------------------------------------------------------------
+        // 3. ROLE SWITCHER & MANDATORY DAILY PAIN CHECK-IN MODAL
+        // ------------------------------------------------------------------
+        function setUserRole(role) {
+            currentRole = role;
+            const uBtn = document.getElementById('role-btn-user');
+            const aBtn = document.getElementById('role-btn-admin');
+
+            if (role === 'admin') {
+                aBtn.className = 'px-2.5 py-1 rounded-full bg-ink text-cream transition cursor-pointer';
+                uBtn.className = 'px-2.5 py-1 rounded-full text-slate hover:text-ink transition cursor-pointer';
+                closeDailyPainModal();
+                switchTab('admin');
+                renderAdminDashboard();
+            } else {
+                uBtn.className = 'px-2.5 py-1 rounded-full bg-ink text-cream transition cursor-pointer';
+                aBtn.className = 'px-2.5 py-1 rounded-full text-slate hover:text-ink transition cursor-pointer';
+                switchTab('hoy');
+                checkMandatoryUserPainModal();
+            }
+        }
+
+        function checkMandatoryUserPainModal() {
+            if (currentRole !== 'user') return;
+            const todayIso = formatDateISO(new Date());
+            const hasLoggedToday = appState.painLogs[todayIso] !== undefined;
+            if (!hasLoggedToday) {
+                openDailyPainModal(false);
+            }
+        }
+
+        function openDailyPainModal(allowClose) {
+            if (currentRole === 'admin') return;
+            const modal = document.getElementById('daily-pain-modal');
+            const closeBtn = document.getElementById('btn-close-pain-modal');
+            const todayIso = formatDateISO(new Date());
+            const existing = appState.painLogs[todayIso];
+
+            if (existing) {
+                document.getElementById('modal-eva-slider').value = existing.eva;
+                updateModalEvaLabel(existing.eva);
+            } else {
+                document.getElementById('modal-eva-slider').value = 4;
+                updateModalEvaLabel(4);
+            }
+
+            if (allowClose || existing) {
+                closeBtn.classList.remove('hidden');
+                closeBtn.classList.add('flex');
+            } else {
+                closeBtn.classList.add('hidden');
+                closeBtn.classList.remove('flex');
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeDailyPainModal() {
+            document.getElementById('daily-pain-modal').classList.add('hidden');
+        }
+
+        function updateModalEvaLabel(val) {
+            document.getElementById('modal-eva-badge').textContent = `${val} / 10`;
+            const desc = document.getElementById('modal-eva-descriptor');
+            if (val <= 2) desc.textContent = 'Sin dolor / Muy leve';
+            else if (val <= 5) desc.textContent = 'Molestia moderada';
+            else if (val <= 7) desc.textContent = 'Tensión significativa';
+            else desc.textContent = 'Dolor intenso (priorizar descarga)';
+        }
+
+        function selectModalZone(zoneName, btnEl) {
+            appState.selectedZone = zoneName;
+            document.querySelectorAll('.mzone-btn').forEach(b => {
+                b.classList.remove('bg-ink', 'text-cream', 'border-ink');
+                b.classList.add('bg-cream', 'text-ink', 'border-ink/15');
+            });
+            btnEl.classList.remove('bg-cream', 'text-ink', 'border-ink/15');
+            btnEl.classList.add('bg-ink', 'text-cream', 'border-ink');
+        }
+
+        function confirmDailyPainModal() {
+            const val = parseInt(document.getElementById('modal-eva-slider').value, 10);
+            const todayIso = formatDateISO(new Date());
+            appState.painLogs[todayIso] = {
+                eva: val,
+                zone: appState.selectedZone || 'Cuello / Trapecios'
+            };
+            saveState();
+            closeDailyPainModal();
+            renderPainChart();
+            renderCalendar();
+            renderAdminDashboard();
+        }
+
+        // ------------------------------------------------------------------
+        // 4. NAVIGATION & DASHBOARD RENDERING
+        // ------------------------------------------------------------------
+        function switchTab(tabId) {
+            ['hoy', 'videoteca', 'triaje', 'comunidad', 'sesion', 'admin'].forEach(t => {
+                const sec = document.getElementById(`tab-${t}`);
+                if (sec) sec.classList.add('hidden');
+                const dNav = document.getElementById(`nav-${t}`);
+                const mNav = document.getElementById(`mnav-${t}`);
+                if (dNav) dNav.classList.remove('active');
+                if (mNav) mNav.classList.remove('active');
+            });
+
+            const target = document.getElementById(`tab-${tabId}`);
+            if (target) target.classList.remove('hidden');
+            const activeD = document.getElementById(`nav-${tabId}`);
+            const activeM = document.getElementById(`mnav-${tabId}`);
+            if (activeD) activeD.classList.add('active');
+            if (activeM) activeM.classList.add('active');
+
+            if (tabId === 'admin') renderAdminDashboard();
+        }
+
+        function getRecommendedRoutine() {
+            return routinesData.find(r => r.category === appState.assignedProfile) || routinesData[0];
+        }
+
+        function renderDashboard() {
+            const routine = getRecommendedRoutine();
+            const profileNames = {
+                cervical: 'Perfil Cervical y Trapecios',
+                dorsal: 'Perfil Espalda Alta / Dorsal',
+                lumbar: 'Perfil Zona Lumbar y Cadera'
+            };
+
+            document.getElementById('assigned-badge').textContent = `Ruta Activa • ${profileNames[appState.assignedProfile] || 'Personalizada'}`;
+            document.getElementById('today-routine-title').textContent = routine.title;
+            document.getElementById('today-routine-desc').textContent = routine.description;
+            document.getElementById('today-routine-duration').textContent = routine.duration;
+            document.getElementById('streak-count').textContent = appState.completedDates.length;
+
+            const previewContainer = document.getElementById('today-steps-preview');
+            previewContainer.innerHTML = routine.steps.map((step, idx) => `
+                <div class="px-3.5 py-2.5 rounded-xl bg-cream border border-ink/10 flex items-center justify-between gap-2">
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase text-mint-dark">Paso ${idx + 1} • ${step.seconds}s</span>
+                        <p class="text-xs font-bold text-ink">${step.name}</p>
+                    </div>
+                    <span class="text-[11px] font-semibold text-slate shrink-0">${step.reps} reps</span>
+                </div>
+            `).join('');
+
+            const last7 = getLastNDates(7);
+            const doneThisWeek = last7.filter(d => appState.completedDates.includes(d)).length;
+            document.getElementById('weekly-progress-text').textContent = `${doneThisWeek}/5 sem.`;
+        }
+
+        function getLastNDates(n) {
+            const arr = [];
+            const today = new Date();
+            for (let i = n - 1; i >= 0; i--) {
+                const d = new Date(today);
+                d.setDate(today.getDate() - i);
+                arr.push(formatDateISO(d));
+            }
+            return arr;
+        }
+
+        // ------------------------------------------------------------------
+        // 5. INTERACTIVE PAIN EVOLUTION CHART (WITH HOVER/CLICK TOOLTIP)
+        // ------------------------------------------------------------------
+        function setChartRange(days, btnEl) {
+            chartRangeDays = days;
+            document.querySelectorAll('.chart-range-btn').forEach(b => {
+                b.classList.remove('bg-ink', 'text-cream');
+                b.classList.add('text-slate');
+            });
+            if (btnEl) {
+                btnEl.classList.add('bg-ink', 'text-cream');
+                btnEl.classList.remove('text-slate');
+            }
+            renderPainChart();
+        }
+
+        let _activeChartCoords = [];
+
+        function renderPainChart() {
+            const container = document.getElementById('pain-chart-container');
+            if (!container) return;
+
+            const days = getLastNDates(chartRangeDays);
+            const points = [];
+            days.forEach((iso, idx) => {
+                const log = appState.painLogs[iso];
+                if (log !== undefined) {
+                    const evaVal = typeof log === 'number' ? log : log.eva;
+                    const zoneVal = typeof log === 'object' && log.zone ? log.zone : 'Cuello / Trapecios';
+                    const d = new Date(iso + 'T12:00:00');
+                    points.push({
+                        idx,
+                        iso,
+                        label: `${d.getDate()}/${d.getMonth() + 1}`,
+                        fullDate: d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }),
+                        val: evaVal,
+                        zone: zoneVal,
+                        done: appState.completedDates.includes(iso)
+                    });
+                }
+            });
+
+            const W = 760;
+            const H = 225;
+            const padL = 42;
+            const padR = 24;
+            const padT = 22;
+            const padB = 34;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
+
+            // Comfort & Alert Horizontal Zones
+            const yLow = padT + plotH - (3 / 10) * plotH;
+            const yHigh = padT + plotH - (7 / 10) * plotH;
+
+            let zoneBands = `
+                <rect x="${padL}" y="${yLow}" width="${plotW}" height="${padT + plotH - yLow}" fill="rgba(91, 196, 162, 0.08)" rx="4" />
+                <rect x="${padL}" y="${padT}" width="${plotW}" height="${yHigh - padT}" fill="rgba(224, 122, 95, 0.06)" rx="4" />
+            `;
+
+            let gridLines = '';
+            [0, 3, 5, 7, 10].forEach(level => {
+                const y = padT + plotH - (level / 10) * plotH;
+                gridLines += `
+                    <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(16,42,67,0.09)" stroke-dasharray="4 4" />
+                    <text x="${padL - 8}" y="${y + 3.5}" text-anchor="end" font-size="10" font-weight="700" fill="#486581">${level}</text>
+                `;
+            });
+
+            let xLabels = '';
+            const stepLabel = chartRangeDays <= 7 ? 1 : (chartRangeDays <= 14 ? 2 : 4);
+            days.forEach((iso, i) => {
+                if (i % stepLabel === 0 || i === days.length - 1) {
+                    const d = new Date(iso + 'T12:00:00');
+                    const x = padL + (i / (days.length - 1)) * plotW;
+                    xLabels += `<text x="${x}" y="${H - 10}" text-anchor="middle" font-size="10" font-weight="700" fill="#486581">${d.getDate()}/${d.getMonth() + 1}</text>`;
+                }
+            });
+
+            if (points.length === 0) {
+                container.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate">Registra tu EVA de hoy para visualizar tu evolución.</div>`;
+                return;
+            }
+
+            const coords = points.map(p => ({
+                ...p,
+                x: padL + (p.idx / (days.length - 1)) * plotW,
+                y: padT + plotH - (p.val / 10) * plotH
+            }));
+            _activeChartCoords = coords;
+
+            // Smooth cubic bezier curve
+            let smoothLine = '';
+            coords.forEach((c, i) => {
+                if (i === 0) {
+                    smoothLine += `M ${c.x.toFixed(1)} ${c.y.toFixed(1)}`;
+                } else {
+                    const prev = coords[i - 1];
+                    const cx1 = prev.x + (c.x - prev.x) * 0.45;
+                    const cx2 = prev.x + (c.x - prev.x) * 0.55;
+                    smoothLine += ` C ${cx1.toFixed(1)} ${prev.y.toFixed(1)}, ${cx2.toFixed(1)} ${c.y.toFixed(1)}, ${c.x.toFixed(1)} ${c.y.toFixed(1)}`;
+                }
+            });
+
+            const areaPath = `${smoothLine} L ${coords[coords.length - 1].x.toFixed(1)} ${padT + plotH} L ${coords[0].x.toFixed(1)} ${padT + plotH} Z`;
+
+            const dotsSvg = coords.map((c, idx) => {
+                const dotColor = c.val <= 3 ? '#2A9D8F' : (c.val <= 6 ? '#F4A261' : '#E07A5F');
+                const isLatest = idx === coords.length - 1;
+                return `
+                    <g class="cursor-pointer" onmouseenter="showChartTooltip(${idx}, event)" onclick="showChartTooltip(${idx}, event)" onmouseleave="hideChartTooltip()">
+                        ${isLatest ? `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="13" fill="${dotColor}" class="chart-pulse-ring" />` : ''}
+                        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="14" fill="transparent" />
+                        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isLatest ? 7.5 : 6}" fill="${dotColor}" stroke="#FFFFFF" stroke-width="2.5" />
+                        ${c.done ? `<circle cx="${(c.x + 5).toFixed(1)}" cy="${(c.y - 5).toFixed(1)}" r="3.2" fill="#102A43" stroke="#FFFFFF" stroke-width="1" />` : ''}
+                        <text x="${c.x.toFixed(1)}" y="${(c.y - 12).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#102A43">${c.val}</text>
+                    </g>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <svg viewBox="0 0 ${W} ${H}" class="w-full h-full overflow-visible">
+                    <defs>
+                        <linearGradient id="evaAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#2A9D8F" stop-opacity="0.38" />
+                            <stop offset="100%" stop-color="#5BC4A2" stop-opacity="0.02" />
+                        </linearGradient>
+                        <linearGradient id="evaStrokeGrad" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#E07A5F" />
+                            <stop offset="50%" stop-color="#F4A261" />
+                            <stop offset="100%" stop-color="#2A9D8F" />
+                        </linearGradient>
+                    </defs>
+                    ${zoneBands}
+                    ${gridLines}
+                    ${xLabels}
+                    ${coords.length > 1 ? `<path d="${areaPath}" fill="url(#evaAreaGrad)" />` : ''}
+                    ${coords.length > 1 ? `<path d="${smoothLine}" fill="none" stroke="url(#evaStrokeGrad)" stroke-width="3.5" stroke-linecap="round" />` : ''}
+                    ${dotsSvg}
+                </svg>
+            `;
+
+            const firstVal = points[0].val;
+            const lastVal = points[points.length - 1].val;
+            const diff = lastVal - firstVal;
+            document.getElementById('eva-stat-initial').textContent = `${firstVal.toFixed(1)}`;
+            document.getElementById('eva-stat-latest').textContent = `${lastVal.toFixed(1)}`;
+
+            const deltaEl = document.getElementById('eva-stat-delta');
+            const headlineEl = document.getElementById('feedback-headline');
+            const bodyEl = document.getElementById('feedback-body');
+
+            if (diff < 0) {
+                const pct = firstVal > 0 ? Math.round((Math.abs(diff) / firstVal) * 100) : 0;
+                deltaEl.textContent = `-${pct}%`;
+                deltaEl.className = 'font-heading font-extrabold text-lg text-mint-dark';
+                headlineEl.textContent = `¡Excelente progreso! Tu molestia ha bajado ${Math.abs(diff)} punto(s) en EVA`;
+                bodyEl.textContent = `La regularidad en tus pausas activas está descargando la musculatura postural. Mantén al menos 1 pausa a media mañana y otra a media tarde para consolidar el alivio.`;
+            } else if (diff === 0) {
+                deltaEl.textContent = `0%`;
+                deltaEl.className = 'font-heading font-extrabold text-lg text-ink';
+                headlineEl.textContent = `Tensión estable en ${lastVal}/10: buen control postural`;
+                bodyEl.textContent = `Si deseas reducir aún más la rigidez acumulada, prueba realizar la rutina con ritmo "Suave 0.7x" enfocándote en exhalaciones largas.`;
+            } else {
+                deltaEl.textContent = `+${diff} pts`;
+                deltaEl.className = 'font-heading font-extrabold text-lg text-terra';
+                headlineEl.textContent = `Repunte puntual de tensión (+${diff} pts en EVA)`;
+                bodyEl.textContent = `Es habitual tras jornadas intensas de pantalla. Prioriza hoy una pausa de descarga suave sin forzar rangos y revisa la altura de tu monitor.`;
+            }
+        }
+
+        function showChartTooltip(idx, evt) {
+            const pt = _activeChartCoords[idx];
+            const tt = document.getElementById('chart-tooltip');
+            const wrap = document.getElementById('pain-chart-container');
+            if (!pt || !tt || !wrap) return;
+
+            document.getElementById('tt-date').textContent = `${pt.fullDate} (${pt.iso})`;
+            document.getElementById('tt-eva').textContent = `Dolor EVA: ${pt.val} / 10`;
+            document.getElementById('tt-zone').textContent = `Zona: ${pt.zone}`;
+            const pauseEl = document.getElementById('tt-pause');
+            if (pt.done) {
+                pauseEl.textContent = '✓ Pausa activa realizada';
+                pauseEl.className = 'text-[11px] font-bold text-mint';
+            } else {
+                pauseEl.textContent = '✕ Sin pausa registrada';
+                pauseEl.className = 'text-[11px] font-bold text-terra-light';
+            }
+
+            const rect = wrap.getBoundingClientRect();
+            const relX = (pt.x / 760) * rect.width;
+            const relY = (pt.y / 225) * rect.height;
+
+            tt.style.left = `${Math.min(Math.max(12, relX - 80), rect.width - 190)}px`;
+            tt.style.top = `${Math.max(8, relY - 82)}px`;
+            tt.classList.remove('hidden');
+        }
+
+        function hideChartTooltip() {
+            const tt = document.getElementById('chart-tooltip');
+            if (tt) tt.classList.add('hidden');
+        }
+
+        // ------------------------------------------------------------------
+        // 6. REAL MONTHLY CALENDAR (WITH COMPLETED / NOT COMPLETED STATES)
+        // ------------------------------------------------------------------
+        function changeCalendarMonth(delta) {
+            calViewMonth += delta;
+            if (calViewMonth < 0) {
+                calViewMonth = 11;
+                calViewYear--;
+            } else if (calViewMonth > 11) {
+                calViewMonth = 0;
+                calViewYear++;
+            }
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid');
+            const labelEl = document.getElementById('calendar-month-label');
+            const adhBadge = document.getElementById('month-adherence-badge');
+            if (!grid) return;
+
+            const monthDate = new Date(calViewYear, calViewMonth, 1);
+            labelEl.textContent = monthDate.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+
+            // Monday = 0 ... Sunday = 6
+            const firstWeekday = (monthDate.getDay() + 6) % 7;
+            const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+            const today = new Date();
+            const todayIso = formatDateISO(today);
+
+            let cellsHtml = '';
+            for (let empty = 0; empty < firstWeekday; empty++) {
+                cellsHtml += `<div class="p-2 rounded-xl bg-transparent"></div>`;
+            }
+
+            let elapsedDaysCount = 0;
+            let completedInMonth = 0;
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const d = new Date(calViewYear, calViewMonth, day);
+                const iso = formatDateISO(d);
+                const isToday = iso === todayIso;
+                const isFuture = d > today && !isToday;
+                const isDone = appState.completedDates.includes(iso);
+                const log = appState.painLogs[iso];
+                const evaVal = log !== undefined ? (typeof log === 'number' ? log : log.eva) : null;
+
+                if (!isFuture) {
+                    elapsedDaysCount++;
+                    if (isDone) completedInMonth++;
+                }
+
+                let cardStyle = 'bg-cream border-ink/10 text-slate';
+                let statusBadge = `<span class="text-[10px] font-bold text-slate/60">—</span>`;
+
+                if (isDone) {
+                    cardStyle = 'bg-mint-light/80 border-mint-dark text-ink shadow-xs';
+                    statusBadge = `<span class="px-1.5 py-0.5 rounded-full bg-mint-dark text-white text-[9px] font-extrabold">✓ Sí</span>`;
+                } else if (!isFuture) {
+                    cardStyle = 'bg-terra-light/45 border-terra/35 text-ink';
+                    statusBadge = `<span class="px-1.5 py-0.5 rounded-full bg-terra/20 text-terra text-[9px] font-extrabold">✕ No</span>`;
+                }
+
+                cellsHtml += `
+                    <button onclick="toggleDayCompletion('${iso}', ${isFuture})" class="p-1.5 sm:p-2 rounded-xl border text-center transition flex flex-col items-center justify-between gap-1 min-h-[64px] ${cardStyle} ${isToday ? 'ring-2 ring-ink' : ''} ${isFuture ? 'opacity-50 cursor-default' : 'cursor-pointer hover:scale-[1.03]'}">
+                        <span class="font-heading font-extrabold text-xs sm:text-sm leading-none">${day}</span>
+                        ${statusBadge}
+                        ${evaVal !== null ? `<span class="text-[9px] font-bold text-ink/75">EVA ${evaVal}</span>` : `<span class="text-[9px] opacity-0">-</span>`}
+                    </button>
+                `;
+            }
+
+            grid.innerHTML = cellsHtml;
+            const adhPct = elapsedDaysCount > 0 ? Math.round((completedInMonth / elapsedDaysCount) * 100) : 0;
+            adhBadge.textContent = `Adherencia mes: ${adhPct}% (${completedInMonth}/${elapsedDaysCount} días)`;
+        }
+
+        function toggleDayCompletion(iso, isFuture) {
+            if (isFuture) return;
+            const idx = appState.completedDates.indexOf(iso);
+            if (idx >= 0) {
+                appState.completedDates.splice(idx, 1);
+                if (!appState.missedDates.includes(iso)) appState.missedDates.push(iso);
+            } else {
+                appState.completedDates.push(iso);
+                appState.missedDates = appState.missedDates.filter(d => d !== iso);
+            }
+            saveState();
+            renderCalendar();
+            renderDashboard();
+            renderPainChart();
+            renderAdminDashboard();
+        }
+
+        // ------------------------------------------------------------------
+        // 7. CORPORATE ADMIN DASHBOARD (B2B METRICS & CSV EXPORT)
+        // ------------------------------------------------------------------
+        function renderAdminDashboard() {
+            const deptFilter = document.getElementById('admin-dept-filter')?.value || 'all';
+
+            const userLogs = Object.values(appState.painLogs).map(l => typeof l === 'number' ? l : l.eva);
+            const userLatestEva = userLogs.length ? userLogs[userLogs.length - 1] : 3.3;
+
+            const departments = [
+                { name: 'Operaciones', total: 18, active: 16, adherence: 82, initialEva: 6.4, currentEva: Number(((3.1 + userLatestEva) / 2).toFixed(1)) },
+                { name: 'Tecnología', total: 14, active: 12, adherence: 75, initialEva: 6.1, currentEva: 3.4 },
+                { name: 'Administración', total: 16, active: 13, adherence: 77, initialEva: 6.0, currentEva: 3.3 }
+            ];
+
+            const filtered = deptFilter === 'all' ? departments : departments.filter(d => d.name === deptFilter);
+
+            const totalEmp = filtered.reduce((acc, d) => acc + d.total, 0);
+            const activeEmp = filtered.reduce((acc, d) => acc + d.active, 0);
+            const avgAdh = (filtered.reduce((acc, d) => acc + d.adherence, 0) / filtered.length).toFixed(1);
+            const avgInit = (filtered.reduce((acc, d) => acc + d.initialEva, 0) / filtered.length).toFixed(1);
+            const avgCurr = (filtered.reduce((acc, d) => acc + d.currentEva, 0) / filtered.length).toFixed(1);
+            const dropPct = (((avgInit - avgCurr) / avgInit) * 100).toFixed(1);
+            const totalSessions = activeEmp * 15 + appState.completedDates.length;
+
+            document.getElementById('adm-kpi-participation').textContent = `${((activeEmp / totalEmp) * 100).toFixed(1)}%`;
+            document.getElementById('adm-kpi-users').textContent = `${activeEmp} de ${totalEmp} empleados activos`;
+            document.getElementById('adm-kpi-adherence').textContent = `${avgAdh}%`;
+            document.getElementById('adm-kpi-eva-drop').textContent = `-${dropPct}%`;
+            document.getElementById('adm-kpi-eva-range').textContent = `De ${avgInit}/10 a ${avgCurr}/10 promedio`;
+            document.getElementById('adm-kpi-sessions').textContent = totalSessions;
+
+            const tableBody = document.getElementById('admin-dept-table');
+            tableBody.innerHTML = filtered.map(d => {
+                const imp = Math.round(((d.initialEva - d.currentEva) / d.initialEva) * 100);
+                return `
+                    <tr>
+                        <td class="py-3 pr-3 font-bold text-ink">${d.name}</td>
+                        <td class="py-3 px-2 text-slate">${d.active}/${d.total}</td>
+                        <td class="py-3 px-2">
+                            <span class="px-2 py-0.5 rounded-full bg-mint-light text-ink font-bold">${d.adherence}%</span>
+                        </td>
+                        <td class="py-3 px-2 text-terra font-bold">${d.initialEva}/10</td>
+                        <td class="py-3 px-2 text-mint-dark font-bold">${d.currentEva}/10</td>
+                        <td class="py-3 pl-2 text-right font-extrabold text-mint-dark">-${imp}%</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const zonesData = [
+                { label: 'Cuello y Trapecios (Cervical)', pct: 48, color: 'bg-mint-dark' },
+                { label: 'Zona Lumbar Baja', pct: 33, color: 'bg-gold' },
+                { label: 'Espalda Alta / Interescapular', pct: 19, color: 'bg-terra' }
+            ];
+
+            document.getElementById('admin-zones-bars').innerHTML = zonesData.map(z => `
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs font-bold">
+                        <span class="text-ink">${z.label}</span>
+                        <span class="text-slate">${z.pct}% de registros</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-sand rounded-full overflow-hidden">
+                        <div class="h-full ${z.color} rounded-full" style="width: ${z.pct}%"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function exportCorporateCSV() {
+            const rows = [
+                ['Departamento', 'Empleados Totales', 'Activos', 'Adherencia (%)', 'EVA Inicial', 'EVA Actual', 'Reduccion (%)'],
+                ['Operaciones', 18, 16, 82, 6.4, 3.1, 51.6],
+                ['Tecnologia', 14, 12, 75, 6.1, 3.4, 44.3],
+                ['Administracion', 16, 13, 77, 6.0, 3.3, 45.0]
+            ];
+            const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(e => e.join(',')).join('\n');
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', `Informe_Salud_Postural_PausaActiva_${formatDateISO(new Date())}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // ------------------------------------------------------------------
+        // 8. VIDEOTECA LIBRARY, TRIAGE & COMMUNITY
+        // ------------------------------------------------------------------
+        function filterLibrary(cat, btnEl) {
+            document.querySelectorAll('.lib-filter').forEach(b => {
+                b.classList.remove('bg-ink', 'text-cream');
+                b.classList.add('text-slate');
+            });
+            if (btnEl) {
+                btnEl.classList.add('bg-ink', 'text-cream');
+                btnEl.classList.remove('text-slate');
+            }
+            renderLibrary(cat);
+        }
+
+        function renderLibrary(filterCat) {
+            const grid = document.getElementById('routines-grid');
+            const list = filterCat === 'all'
+                ? routinesData
+                : routinesData.filter(r => r.category === filterCat);
+
+            grid.innerHTML = list.map(r => {
+                const hasCustomVideo = Boolean(appState.customVideos[r.id]);
+                return `
+                    <div class="soft-card p-5 flex flex-col justify-between space-y-4 hover:border-mint-dark/50 transition">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-1 rounded-full bg-mint-light text-ink text-[11px] font-bold">${r.categoryName}</span>
+                                <span class="text-xs font-semibold text-slate">⏱ ${r.duration}</span>
+                            </div>
+                            <h3 class="text-lg font-extrabold text-ink leading-snug">${r.title}</h3>
+                            <p class="text-xs text-slate leading-relaxed">${r.description}</p>
+
+                            <div class="space-y-1.5 pt-1">
+                                ${r.steps.map((s, i) => `
+                                    <div class="flex items-center justify-between text-xs bg-cream px-3 py-1.5 rounded-lg">
+                                        <span class="font-semibold text-ink">${i + 1}. ${s.name}</span>
+                                        <span class="text-slate">${s.seconds}s</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-ink/10 flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-semibold ${hasCustomVideo ? 'text-mint-dark' : 'text-slate'}">
+                                ${hasCustomVideo ? '🎥 Vídeo propio enlazado' : '🩺 Guía biomecánica v2'}
+                            </span>
+                            <button onclick="openVideoPlayer('${r.id}')" class="px-4 py-2.5 rounded-xl bg-ink hover:bg-ink/90 text-cream font-heading font-bold text-xs transition cursor-pointer">
+                                ▶ Ver Vídeo Guiado
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateTriageLivePreview() {
+            const areaEl = document.querySelector('input[name="painArea"]:checked');
+            const area = areaEl ? areaEl.value : 'cervical';
+            const hours = parseInt(document.getElementById('triage-hours')?.value || '8', 10);
+            const routine = routinesData.find(r => r.category === area) || routinesData[0];
+
+            const rationales = {
+                cervical: 'Prioriza la descompresión suboccipital, la inclinación lateral controlada y la descarga de trapecios tras mirar pantallas.',
+                dorsal: 'Enfocada en abrir la caja torácica, activar escápulas (romboides/trapecio medio) y devolver rotación dorsal.',
+                lumbar: 'Combina movilidad pélvica segmentaria con descarga de cadera y activación glútea para aliviar discos lumbares.'
+            };
+
+            const titleEl = document.getElementById('triage-preview-title');
+            const ratEl = document.getElementById('triage-preview-rationale');
+            const freqEl = document.getElementById('triage-preview-freq');
+            const durEl = document.getElementById('triage-preview-dur');
+            const stepsEl = document.getElementById('triage-preview-steps');
+
+            if (titleEl) titleEl.textContent = routine.title;
+            if (ratEl) ratEl.textContent = rationales[area] || routine.description;
+            if (freqEl) freqEl.textContent = hours >= 9 ? '3 micro-pausas / día' : '2 micro-pausas / día';
+            if (durEl) durEl.textContent = routine.duration;
+            if (stepsEl) {
+                stepsEl.innerHTML = routine.steps.map((s, idx) => `
+                    <div class="px-3 py-2 rounded-xl bg-white border border-ink/10 flex items-center justify-between text-xs">
+                        <span class="font-bold text-ink">${idx + 1}. ${s.name}</span>
+                        <span class="text-mint-dark font-bold">${s.seconds}s</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function submitTriage(e) {
+            e.preventDefault();
+            const area = document.querySelector('input[name="painArea"]:checked').value;
+            appState.assignedProfile = area;
+            saveState();
+            renderDashboard();
+            switchTab('hoy');
+        }
+
+        function renderTestimonials() {
+            const container = document.getElementById('testimonials-list');
+            container.innerHTML = appState.testimonials.map(t => `
+                <div class="soft-card p-5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="font-heading font-bold text-sm text-ink">${t.name}</p>
+                            <p class="text-xs text-slate">${t.role}</p>
+                        </div>
+                        <span class="text-[11px] font-semibold text-mint-dark bg-mint-light/60 px-2.5 py-0.5 rounded-full">✓ ${t.date}</span>
+                    </div>
+                    <p class="text-sm text-ink/90 leading-relaxed">"${t.text}"</p>
+                </div>
+            `).join('');
+        }
+
+        function submitTestimonial(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('rev-name').value.trim();
+            const roleInput = document.getElementById('rev-role').value.trim();
+            const textInput = document.getElementById('rev-text').value.trim();
+            if (!textInput) return;
+
+            appState.testimonials.unshift({
+                name: nameInput || 'Participante Anónimo',
+                role: roleInput || 'Profesional de Oficina',
+                text: textInput,
+                date: 'Recién publicado'
+            });
+            saveState();
+            renderTestimonials();
+            e.target.reset();
+        }
+
+        function openBookingModal() {
+            document.getElementById('booking-modal').classList.remove('hidden');
+        }
+        function closeBookingModal() {
+            document.getElementById('booking-modal').classList.add('hidden');
+        }
+        function submitPilotLead(e) {
+            e.preventDefault();
+            closeBookingModal();
+            alert('¡Gracias! Hemos registrado tu solicitud para el Grupo Piloto de PausaActiva.');
+        }
+
+        // ------------------------------------------------------------------
+        // 9. GUIDED VIDEO PLAYER & BIOMECHANICAL ENGINE v2 (CANVAS)
+        // ------------------------------------------------------------------
+        let activeRoutine = null;
+        let activeStepIdx = 0;
+        let stepSecLeft = 0;
+        let stepSecTotal = 0;
+        let timerId = null;
+        let rafId = null;
+        let paused = false;
+        let speedFactor = 1.0;
+        let soundOn = true;
+        let audioCtx = null;
+        let animStart = performance.now();
+        let externalMode = false;
+
+        function startRecommendedRoutine() {
+            const r = getRecommendedRoutine();
+            openVideoPlayer(r.id);
+        }
+
+        function openVideoPlayer(routineId) {
+            const routine = routinesData.find(r => r.id === routineId);
+            if (!routine) return;
+
+            activeRoutine = routine;
+            activeStepIdx = 0;
+            paused = false;
+            speedFactor = 1.0;
+            document.getElementById('btn-speed-toggle').textContent = 'Terapéutico 1x';
+            document.getElementById('btn-play-pause').textContent = '⏸ Pausar';
+            document.getElementById('custom-url-drawer').classList.add('hidden');
+
+            document.getElementById('player-badge').textContent = `${routine.categoryName} • ${routine.duration}`;
+            document.getElementById('player-routine-title').textContent = routine.title;
+
+            const savedUrl = appState.customVideos[routine.id];
+            if (savedUrl) {
+                document.getElementById('custom-video-input').value = savedUrl;
+                activateExternalVideo(savedUrl);
+            } else {
+                document.getElementById('custom-video-input').value = '';
+                deactivateExternalVideo();
+            }
+
+            document.getElementById('video-player-modal').classList.remove('hidden');
+            loadStep(0);
+            runCanvasLoop();
+            playSoftTone(528);
+        }
+
+        function closeVideoPlayer() {
+            document.getElementById('video-player-modal').classList.add('hidden');
+            clearInterval(timerId);
+            cancelAnimationFrame(rafId);
+            document.getElementById('external-video-frame').src = '';
+        }
+
+        function loadStep(idx) {
+            if (!activeRoutine) return;
+            activeStepIdx = idx;
+            const step = activeRoutine.steps[idx];
+            stepSecTotal = step.seconds;
+            stepSecLeft = step.seconds;
+            animStart = performance.now();
+
+            document.getElementById('step-pill').textContent = `Ejercicio ${idx + 1} de ${activeRoutine.steps.length}`;
+            const planePill = document.getElementById('plane-pill');
+            if (planePill) planePill.textContent = step.planeLabel || 'Plano Sagital • Vista Lateral';
+            document.getElementById('current-exercise-name').textContent = step.name;
+            document.getElementById('current-exercise-instruction').textContent = step.instructions;
+            document.getElementById('exercise-cue-banner').textContent = step.cue;
+
+            const nextBtn = document.getElementById('btn-next-step');
+            nextBtn.textContent = idx === activeRoutine.steps.length - 1 ? 'Finalizar Pausa ✓' : 'Siguiente →';
+
+            updateTimerUI();
+            startStepTimer();
+        }
+
+        function startStepTimer() {
+            clearInterval(timerId);
+            timerId = setInterval(() => {
+                if (paused) return;
+                if (stepSecLeft > 0) {
+                    stepSecLeft--;
+                    updateTimerUI();
+                    const breathPill = document.getElementById('breathing-pill');
+                    const cycle = stepSecLeft % 8;
+                    if (cycle >= 4) {
+                        breathPill.textContent = 'Inhala lento por la nariz...';
+                        breathPill.className = 'px-3 py-1 rounded-full bg-mint-dark text-white text-xs font-bold shadow-sm';
+                    } else {
+                        breathPill.textContent = 'Exhala y suelta hombros...';
+                        breathPill.className = 'px-3 py-1 rounded-full bg-terra text-white text-xs font-bold shadow-sm';
+                    }
+                } else {
+                    playSoftTone(660);
+                    if (activeStepIdx < activeRoutine.steps.length - 1) {
+                        loadStep(activeStepIdx + 1);
+                    } else {
+                        completeRoutineSession();
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const mins = String(Math.floor(stepSecLeft / 60)).padStart(2, '0');
+            const secs = String(stepSecLeft % 60).padStart(2, '0');
+            document.getElementById('step-timer-display').textContent = `${mins}:${secs}`;
+            const pct = ((stepSecTotal - stepSecLeft) / stepSecTotal) * 100;
+            document.getElementById('step-progress-bar').style.width = `${pct}%`;
+        }
+
+        function togglePlayPause() {
+            paused = !paused;
+            document.getElementById('btn-play-pause').textContent = paused ? '▶ Reanudar' : '⏸ Pausar';
+        }
+
+        function toggleSpeed() {
+            speedFactor = speedFactor === 1.0 ? 0.7 : 1.0;
+            document.getElementById('btn-speed-toggle').textContent = speedFactor === 1.0 ? 'Terapéutico 1x' : 'Suave 0.7x';
+        }
+
+        function prevStep() {
+            if (activeStepIdx > 0) loadStep(activeStepIdx - 1);
+        }
+
+        function nextStep() {
+            if (!activeRoutine) return;
+            if (activeStepIdx < activeRoutine.steps.length - 1) {
+                playSoftTone(580);
+                loadStep(activeStepIdx + 1);
+            } else {
+                completeRoutineSession();
+            }
+        }
+
+        function completeRoutineSession() {
+            clearInterval(timerId);
+            playSoftTone(784);
+            const todayIso = formatDateISO(new Date());
+            if (!appState.completedDates.includes(todayIso)) {
+                appState.completedDates.push(todayIso);
+                appState.missedDates = appState.missedDates.filter(d => d !== todayIso);
+                saveState();
+                renderCalendar();
+                renderDashboard();
+                renderPainChart();
+                renderAdminDashboard();
+            }
+            closeVideoPlayer();
+            alert('¡Pausa completada! Tu constancia de hoy ha quedado registrada en el calendario mensual.');
+        }
+
+        function toggleCustomVideoDrawer() {
+            document.getElementById('custom-url-drawer').classList.toggle('hidden');
+        }
+
+        function parseVideoEmbedUrl(rawUrl) {
+            if (!rawUrl) return null;
+            const ytMatch = rawUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/);
+            if (ytMatch) return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0`;
+            const vimeoMatch = rawUrl.match(/vimeo\.com\/(\d+)/);
+            if (vimeoMatch) return `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1`;
+            return rawUrl;
+        }
+
+        function applyCustomVideoUrl() {
+            const raw = document.getElementById('custom-video-input').value.trim();
+            if (!raw || !activeRoutine) return;
+            appState.customVideos[activeRoutine.id] = raw;
+            saveState();
+            renderLibrary('all');
+            activateExternalVideo(raw);
+            document.getElementById('custom-url-drawer').classList.add('hidden');
+        }
+
+        function clearCustomVideoUrl() {
+            if (!activeRoutine) return;
+            delete appState.customVideos[activeRoutine.id];
+            saveState();
+            renderLibrary('all');
+            deactivateExternalVideo();
+            document.getElementById('custom-url-drawer').classList.add('hidden');
+        }
+
+        function activateExternalVideo(rawUrl) {
+            externalMode = true;
+            const embed = parseVideoEmbedUrl(rawUrl);
+            document.getElementById('canvas-guide-wrapper').classList.add('hidden');
+            document.getElementById('external-video-wrapper').classList.remove('hidden');
+            document.getElementById('external-video-frame').src = embed;
+        }
+
+        function deactivateExternalVideo() {
+            externalMode = false;
+            document.getElementById('external-video-frame').src = '';
+            document.getElementById('external-video-wrapper').classList.add('hidden');
+            document.getElementById('canvas-guide-wrapper').classList.remove('hidden');
+        }
+
+        function toggleSound() {
+            soundOn = !soundOn;
+            document.getElementById('btn-sound').textContent = soundOn ? '🔔' : '🔕';
+        }
+
+        function playSoftTone(freq) {
+            if (!soundOn) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.45);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.45);
+            } catch (e) {}
+        }
+
+        // ======================================================================
+        // 10. RENDERIZADO BIOMECÁNICO EN HTML5 CANVAS · MOTOR v2
+        // ======================================================================
+        let _paClock = 0, _paLastTs = null, _paStepKey = "", _paAnimStartRef = null, _paFade = 1;
+        const PA_TAU = 2 * Math.PI;
+        function paClamp(t, e, l) { return Math.max(e, Math.min(l, t)); }
+        function paLerp(t, e, l) { return t + (e - t) * l; }
+        function paSmooth(t) { return (t = paClamp(t, 0, 1)) * t * (3 - 2 * t); }
+        function paMinJerk(t) { return (t = paClamp(t, 0, 1)) * t * t * (t * (6 * t - 15) + 10); }
+        function paShape(t) { return 1.5 * t - 0.5 * t * t * t; }
+        function paMix(t, e, l) { return (e - l) / 2 * t + (e + l) / 2 * t * t; }
+        function paHex(t) { const e = parseInt(t.slice(1), 16); return [e >> 16 & 255, e >> 8 & 255, 255 & e]; }
+        function paMixHex(t, e, l) { const a = paHex(t), o = paHex(e); return "rgb(" + Math.round(paLerp(a[0], o[0], l)) + "," + Math.round(paLerp(a[1], o[1], l)) + "," + Math.round(paLerp(a[2], o[2], l)) + ")"; }
+        function humanEaseCycle(t, e) { const l = (t % e + e) % e / e; return l < 0.4 ? paMinJerk(l / 0.4) : l < 0.54 ? 1 : l < 0.94 ? 1 - paMinJerk((l - 0.54) / 0.4) : 0; }
+        function humanBilateralCycle(t, e) { const l = (t % e + e) % e / e; let a; return a = l < 0.15 ? 1 : l < 0.5 ? 1 - 2 * paMinJerk((l - 0.15) / 0.35) : l < 0.65 ? -1 : 2 * paMinJerk((l - 0.65) / 0.35) - 1, a * paMinJerk(t / 2.4); }
+        const PA_SCAP_LUT = function () {
+            const t = 256, e = new Array(257);
+            e[0] = 0;
+            const l = function (t) { return Math.exp(-t * t / 0.0072); };
+            for (let a = 1; a <= t; a++) {
+                const o = (a - 0.5) / t, i = 1 - 0.7 * l(Math.min(o, 1 - o)) - 0.7 * l(o - 0.75);
+                e[a] = e[a - 1] + Math.max(0.12, i);
+            }
+            for (let l = 0; l <= t; l++) e[l] /= e[t];
+            return e;
+        }();
+        function paScapState(t) {
+            const e = 5.8, l = 256 * ((t % e + e) % e / e), a = Math.floor(l), o = l - a, i = PA_SCAP_LUT[Math.min(a, 256)], n = PA_SCAP_LUT[Math.min(a + 1, 256)], r = 1.5 * Math.PI + PA_TAU * (i + (n - i) * o);
+            return { phi: r, r: -Math.cos(r), lift01: (Math.sin(r) + 1) / 2 };
+        }
+        function paIK2(t, e, l, a, o, i, n) {
+            const r = l - t, s = a - e, h = Math.hypot(r, s) || 1e-4, c = paClamp(h, Math.abs(o - i) + 0.05, o + i - 0.05), f = r / h, d = s / h, y = (o * o - i * i + c * c) / (2 * c), u = Math.sqrt(Math.max(0, o * o - y * y));
+            return { x: t + f * y - d * u * n, y: e + d * y + f * u * n, wx: t + f * c, wy: e + d * c };
+        }
+        function paIK3(t, e, l, a, o) {
+            const i = e.x - t.x, n = e.y - t.y, r = e.z - t.z, s = Math.hypot(i, n, r) || 1e-4, h = paClamp(s, Math.abs(l - a) + 0.05, l + a - 0.05), c = i / s, f = n / s, d = r / s, y = (l * l - a * a + h * h) / (2 * h), u = Math.sqrt(Math.max(0, l * l - y * y)), S = o.x * c + o.y * f + o.z * d;
+            let p = o.x - S * c, g = o.y - S * f, b = o.z - S * d;
+            const T = Math.hypot(p, g, b) || 1;
+            return p /= T, g /= T, b /= T, { E: { x: t.x + c * y + p * u, y: t.y + f * y + g * u, z: t.z + d * y + b * u }, W: { x: t.x + c * h, y: t.y + f * h, z: t.z + d * h } };
+        }
+        function paRotY(t, e) { const l = Math.cos(e), a = Math.sin(e); return { x: t.x * l + t.z * a, y: t.y, z: -t.x * a + t.z * l }; }
+        function paLerp3(t, e, l) { return { x: paLerp(t.x, e.x, l), y: paLerp(t.y, e.y, l), z: paLerp(t.z, e.z, l) }; }
+        function paCatmull(t, e) {
+            const l = [];
+            for (let a = 0; a < t.length - 1; a++) {
+                const o = t[Math.max(0, a - 1)], i = t[a], n = t[a + 1], r = t[Math.min(t.length - 1, a + 2)];
+                for (let t = 0; t < e; t++) {
+                    const s = t / e, h = s * s, c = h * s;
+                    l.push({
+                        x: 0.5 * (2 * i.x + (-o.x + n.x) * s + (2 * o.x - 5 * i.x + 4 * n.x - r.x) * h + (-o.x + 3 * i.x - 3 * n.x + r.x) * c),
+                        y: 0.5 * (2 * i.y + (-o.y + n.y) * s + (2 * o.y - 5 * i.y + 4 * n.y - r.y) * h + (-o.y + 3 * i.y - 3 * n.y + r.y) * c),
+                        u: a + s
+                    });
+                }
+            }
+            const a = t[t.length - 1];
+            return l.push({ x: a.x, y: a.y, u: t.length - 1 }), l;
+        }
+        function paWAt(t, e) { const l = Math.min(t.length - 2, Math.max(0, Math.floor(e))); return paLerp(t[l], t[l + 1], paSmooth(e - l)); }
+        function paRibbon(t, e, l, a, o, i, n) {
+            const r = paCatmull(e, n || 6), s = [], h = [];
+            let c = 1e9, f = -1e9;
+            for (let t = 0; t < r.length; t++) {
+                const e = r[Math.max(0, t - 1)], o = r[Math.min(r.length - 1, t + 1)];
+                let i = o.x - e.x, n = o.y - e.y;
+                const d = Math.hypot(i, n) || 1;
+                i /= d; n /= d;
+                const y = -n, u = i, S = paWAt(l, r[t].u), p = paWAt(a, r[t].u), g = { x: r[t].x + y * S, y: r[t].y + u * S }, b = { x: r[t].x - y * p, y: r[t].y - u * p };
+                s.push(g); h.push(b); c = Math.min(c, g.x, b.x); f = Math.max(f, g.x, b.x);
+            }
+            t.save(); t.beginPath(); t.moveTo(s[0].x, s[0].y);
+            for (let e = 1; e < s.length; e++) t.lineTo(s[e].x, s[e].y);
+            for (let e = h.length - 1; e >= 0; e--) t.lineTo(h[e].x, h[e].y);
+            t.closePath(); t.fillStyle = o; t.fill();
+            const d = t.createLinearGradient(c, 0, f, 0);
+            d.addColorStop(0, "rgba(255, 255, 255, 0.10)");
+            d.addColorStop(0.5, "rgba(255, 255, 255, 0)");
+            d.addColorStop(1, "rgba(10, 25, 45, 0.13)");
+            t.fillStyle = d; t.fill();
+            if (i) { t.strokeStyle = i; t.lineWidth = 1.1; t.lineJoin = "round"; t.stroke(); }
+            t.restore();
+            return r;
+        }
+        function drawSegment(t, e, l, a, o, i, n, r, s, h) {
+            const c = a - e, f = o - l, d = Math.hypot(c, f) || 0.001, y = Math.atan2(f, c), u = -f / d, S = c / d, p = 2 * ((i + n) / 2 + (h || 0)) - (i + n) / 2, g = (e + a) / 2, b = (l + o) / 2;
+            t.save(); t.beginPath();
+            t.moveTo(e + u * i, l + S * i);
+            t.quadraticCurveTo(g + u * p, b + S * p, a + u * n, o + S * n);
+            t.arc(a, o, n, y + Math.PI / 2, y - Math.PI / 2, true);
+            t.quadraticCurveTo(g - u * p, b - S * p, e - u * i, l - S * i);
+            t.arc(e, l, i, y - Math.PI / 2, y + Math.PI / 2, true);
+            t.closePath(); t.fillStyle = r; t.fill();
+            if (typeof r === "string") {
+                const e = -0.55 * u + -0.83 * S >= 0 ? 1 : -1, l = Math.max(i, n) + Math.abs(h || 0), a = t.createLinearGradient(g + u * l * e, b + S * l * e, g - u * l * e, b - S * l * e);
+                a.addColorStop(0, "rgba(255, 255, 255, 0.17)");
+                a.addColorStop(0.45, "rgba(255, 255, 255, 0)");
+                a.addColorStop(1, "rgba(10, 25, 45, 0.22)");
+                t.fillStyle = a; t.fill();
+            }
+            if (s) { t.strokeStyle = s; t.lineWidth = 1.2; t.stroke(); }
+            t.restore();
+        }
+        function runCanvasLoop() {
+            cancelAnimationFrame(rafId);
+            rafId = requestAnimationFrame(function t(e) {
+                if (!externalMode) drawBiomechanicsScene(e);
+                rafId = requestAnimationFrame(t);
+            });
+        }
+        function drawBiomechanicsScene(t) {
+            const e = document.getElementById("exercise-canvas");
+            if (!e || !activeRoutine) return;
+            const l = e.getBoundingClientRect();
+            if (!l.width || !l.height) return;
+            const a = window.devicePixelRatio || 1, o = Math.floor(l.width * a), i = Math.floor(l.height * a);
+            if (e.width !== o || e.height !== i) { e.width = o; e.height = i; }
+            const n = e.getContext("2d");
+            n.save(); n.scale(a, a);
+            const r = l.width, s = l.height;
+            n.clearRect(0, 0, r, s);
+            const h = activeRoutine.steps[activeStepIdx];
+            if (!h) { n.restore(); return; }
+            const c = h.standing === true, f = h.anim === "thoracic_rotation" || h.anim === "cervical_tilt", d = h.anim === "scapular_circles", y = _paLastTs === null ? 0 : Math.min(0.1, Math.max(0, (t - _paLastTs) / 1e3));
+            _paLastTs = t;
+            const u = activeStepIdx + "|" + h.anim;
+            if (u !== _paStepKey || (typeof animStart !== "undefined" && animStart !== _paAnimStartRef)) {
+                _paStepKey = u;
+                _paAnimStartRef = typeof animStart !== "undefined" ? animStart : null;
+                _paClock = 0;
+                _paFade = 0;
+            }
+            if (!paused) _paClock += y * speedFactor;
+            _paFade = Math.min(1, _paFade + y / 0.35);
+            const S = _paClock;
+            drawOfficeBackground(n, r, s, c, f);
+            const p = humanEaseCycle(S, 6.5), g = humanBilateralCycle(S, 11), b = 0.5 * (Math.sin(0.57 * S) + 1), T = t / 1e3 % 4.6 > 4.42 ? 1 : 0, P = { skin: "#E9B99A", skinDark: "#C98F6D", hair: "#1E293B", shirt: "#2A9D8F", shirtDark: "#1E786D", pantsFront: "#1E3A5F", pantsBack: "#142842", shoe: "#334155" }, x = Math.min(r / 620, s / 370), M = d ? 0.33 * r : f ? 0.45 * r : 0.42 * r;
+            n.save(); n.globalAlpha = paSmooth(_paFade); n.translate(M, 0.85 * s); n.scale(x, x);
+            if (f) drawFrontalOrTransverseSubject(n, h, S, g, b, T, P);
+            else drawLateralOrThreeQuarterSubject(n, h, S, p, g, b, T, P);
+            n.restore();
+            if (d) {
+                n.save(); n.globalAlpha = paSmooth(_paFade);
+                drawScapularPosteriorInset(n, r, s, S, P);
+                n.restore();
+            }
+            n.restore();
+        }
+        function drawScapularPosteriorInset(t, e, l, a, o) {
+            const { skin: i, skinDark: n, hair: r, shirt: s, shirtDark: h } = o, c = paScapState(a), f = c.r, d = c.lift01, y = Math.min(226, 0.36 * e), u = Math.min(200, 0.54 * l), S = e - y - 14, p = Math.max(44, 0.45 * (l - u));
+            t.save(); t.fillStyle = "rgba(255, 253, 249, 0.97)"; t.strokeStyle = "rgba(42, 157, 143, 0.55)"; t.lineWidth = 1.8; t.beginPath(); t.roundRect(S, p, y, u, 16); t.fill(); t.stroke(); t.fillStyle = "#102A43"; t.font = "800 10px Inter, sans-serif"; t.textAlign = "center"; t.fillText("PLANO POSTERIOR • ESCÁPULAS", S + 0.5 * y, p + 16);
+            const g = f > 0.3, b = g ? "Aducción: junta escápulas atrás" : f < -0.3 ? "Abducción: separa escápulas" : "Transición escapular suave";
+            t.fillStyle = g ? "#207E73" : "#486581"; t.font = "700 9.5px Inter, sans-serif"; t.fillText(b, S + 0.5 * y, p + 29);
+            const T = S + 0.5 * y, P = p + 0.7 * u, x = Math.min(y / 218, u / 192);
+            t.save(); t.translate(T, P); t.scale(x, x);
+            const M = -32 - 7 * d, m = 42 - 4.8 * f;
+            drawOrganicNeck(t, 0, -34 - 3 * d, 0, -56, 13, 9.5, i, "rgba(130, 82, 56, 0.16)");
+            t.fillStyle = n; t.beginPath(); t.ellipse(-15, -66, 2.6, 4.7, 0, 0, 2 * Math.PI); t.ellipse(15, -66, 2.6, 4.7, 0, 0, 2 * Math.PI); t.fill();
+            t.fillStyle = r; t.beginPath(); t.arc(0, -68, 15, Math.PI, 0); t.quadraticCurveTo(15, -55, 8, -53); t.lineTo(-8, -53); t.quadraticCurveTo(-15, -55, -15, -68); t.closePath(); t.fill();
+            const C = 4.2 * f;
+            drawSegment(t, -m, M + 3, -m - 7 + C, M + 35, 8.5, 6.2, i, null, 0.8);
+            drawSegment(t, m, M + 3, m + 7 - C, M + 35, 8.5, 6.2, i, null, 0.8);
+            const v = t.createLinearGradient(0, -44, 0, 28);
+            v.addColorStop(0, s); v.addColorStop(1, h); t.fillStyle = v;
+            const k = -43 - 5 * d;
+            t.beginPath(); t.moveTo(-26, 26); t.quadraticCurveTo(-34, -6, -m - 5, M); t.quadraticCurveTo(-18, k, 0, k + 3); t.quadraticCurveTo(18, k, m + 5, M); t.quadraticCurveTo(34, -6, 26, 26); t.closePath(); t.fill();
+            const F = t.createLinearGradient(-5, 0, 5, 0);
+            F.addColorStop(0, "rgba(16, 42, 67, 0)"); F.addColorStop(0.5, "rgba(16, 42, 67, 0.22)"); F.addColorStop(1, "rgba(16, 42, 67, 0)"); t.fillStyle = F; t.fillRect(-5, -36, 10, 58);
+            const A = 14.5 - 7.2 * f, R = -26 - 6 * d, E = 8 - 6 * d;
+            if (f > 0.05) { t.save(); t.fillStyle = "rgba(176, 231, 213, " + Math.min(0.48, 0.48 * f) + ")"; t.beginPath(); t.roundRect(-A, R + 5, 2 * A, E - R - 8, 6); t.fill(); t.restore(); }
+            [-1, 1].forEach(function (e) {
+                const l = e * A, a = e * (A + 21), o = e * (A + 3.5), i = e * (0.065 * -f - 0.12 * d);
+                t.save(); t.translate(l, R + 12); t.rotate(i); t.translate(-l, -(R + 12));
+                t.fillStyle = "rgba(16, 42, 67, 0.22)"; t.beginPath(); t.moveTo(l, R + 3.5); t.quadraticCurveTo(e * (A + 12), R + 0.5, a, R + 2.5); t.quadraticCurveTo(e * (A + 14), 0.58 * (R + E), o, E + 1.8); t.quadraticCurveTo(e * (A - 1.2), 0.52 * (R + E), l, R + 3.5); t.closePath(); t.fill();
+                const n = t.createLinearGradient(l, R, a, E);
+                n.addColorStop(0, g ? "rgba(240, 253, 250, 0.94)" : "rgba(255, 255, 255, 0.80)");
+                n.addColorStop(1, "rgba(216, 243, 234, 0.65)");
+                t.fillStyle = n; t.strokeStyle = "rgba(16, 42, 67, 0.65)"; t.lineWidth = 1.2; t.beginPath(); t.moveTo(l, R + 2); t.quadraticCurveTo(e * (A + 12), R - 1, a, R + 1); t.quadraticCurveTo(e * (A + 14), 0.56 * (R + E), o, E); t.quadraticCurveTo(e * (A - 1.2), 0.5 * (R + E), l, R + 2); t.closePath(); t.fill(); t.stroke();
+                t.strokeStyle = "#207E73"; t.lineWidth = 2; t.lineCap = "round"; t.beginPath(); t.moveTo(e * (A + 1.8), R + 9); t.quadraticCurveTo(e * (A + 11), R + 5.5, e * (A + 19.5), R + 2.5); t.stroke();
+                t.restore();
+            });
+            const D = 0.52 * (R + E), B = Math.min(1, 1.25 * Math.abs(f));
+            if (B > 0.2) {
+                t.save(); t.globalAlpha = Math.min(1, (B - 0.2) / 0.4); t.strokeStyle = g ? "#FEF08A" : "#FFFFFF"; t.fillStyle = g ? "#FEF08A" : "#FFFFFF"; t.lineWidth = 2; t.lineCap = "round";
+                [-1, 1].forEach(function (e) {
+                    const l = e * (A - 1), a = e * (A + 13), o = g ? a : l, i = g ? l : a, n = i > o ? 1 : -1;
+                    t.beginPath(); t.moveTo(o, D); t.lineTo(i, D); t.stroke();
+                    t.beginPath(); t.moveTo(i, D); t.lineTo(i - 4 * n, D - 3); t.lineTo(i - 4 * n, D + 3); t.closePath(); t.fill();
+                });
+                t.restore();
+            }
+            t.restore(); t.restore();
+        }
+        function drawOrganicNeck(t, e, l, a, o, i, n, r, s) {
+            const h = a - e, c = o - l, f = Math.max(0.001, Math.hypot(h, c)), d = h / f, y = c / f, u = e - 5 * d, S = l - 5 * y, p = a + 6 * d, g = o + 6 * y, b = Math.atan2(g - S, p - u), T = -Math.sin(b), P = Math.cos(b), x = i || 10.5, M = n || 7.4, m = 0.49 * (x + M), C = 0.5 * (u + p), v = 0.5 * (S + g), k = u - T * (x + 2.5), F = S - P * (x + 2.5), A = C - T * m, R = v - P * m, E = p - T * M, D = g - P * M, B = p + T * M, I = g + P * M, W = C + T * m, w = v + P * m, _ = u + T * (x + 1.8), q = S + P * (x + 1.8);
+            t.save(); t.beginPath(); t.moveTo(k, F); t.quadraticCurveTo(A, R, E, D); t.lineTo(B, I); t.quadraticCurveTo(W, w, _, q); t.closePath(); t.fillStyle = r; t.fill();
+            t.strokeStyle = s || "rgba(130, 82, 56, 0.20)"; t.lineWidth = 1; t.beginPath(); t.moveTo(k, F); t.quadraticCurveTo(A, R, E, D); t.moveTo(_, q); t.quadraticCurveTo(W, w, B, I); t.stroke(); t.restore();
+        }
+        function drawAnatomicalHand(t, e, l, a, o, i, n, r) {
+            const s = Math.max(0.001, Math.hypot(a, o)), h = a / s, c = o / s;
+            t.save(); t.translate(e, l); t.rotate(Math.atan2(c, h)); t.fillStyle = i; t.beginPath(); t.arc(-0.5, 0, 4.1, 0, 2 * Math.PI); t.fill();
+            t.beginPath(); t.moveTo(-1, -4); t.quadraticCurveTo(4.2, -4.4, 7.6, -3.1); t.quadraticCurveTo(8.8, 0, 7.4, 3.1); t.quadraticCurveTo(4, 4.1, -1, 4); t.closePath(); t.fill();
+            const f = r === "support" ? 0.26 : 0.14, d = [5.2, 5.7, 5.2, 4.1];
+            [-0.15, -0.04, 0.06, 0.16].forEach(function (e, l) {
+                const a = d[l], o = 1.85 * (l - 1.5), i = e + 0.5 * f, r = e + f, s = 6.9 + Math.cos(i) * (0.55 * a), h = o + Math.sin(i) * (0.55 * a), c = s + Math.cos(r) * (0.5 * a), y = h + Math.sin(r) * (0.5 * a);
+                t.strokeStyle = n || "#C98F6D"; t.lineWidth = 1.85; t.lineCap = "round"; t.lineJoin = "round"; t.beginPath(); t.moveTo(6.5, o); t.lineTo(s, h); t.lineTo(c, y); t.stroke();
+            });
+            const y = r === "support" ? 0.42 : 0.22, u = 2.2 + 3 * Math.cos(0.58), S = 3.2 + 3 * Math.sin(0.58), p = u + 2.7 * Math.cos(0.58 + y), g = S + 2.7 * Math.sin(0.58 + y);
+            t.strokeStyle = i; t.lineWidth = 2.1; t.lineCap = "round"; t.beginPath(); t.moveTo(2.2 - 0.5, 3.2 - 0.4); t.lineTo(u, S); t.lineTo(p, g); t.stroke(); t.restore();
+        }
+        function drawLateralHeadAnchored(t, e, l, a, o, i, n, r) {
+            t.save(); t.translate(e, l); t.rotate(a);
+            const s = 1.4, h = -10.2;
+            t.fillStyle = o; t.beginPath(); t.moveTo(-11.1, h - 2); t.bezierCurveTo(-11.6, -25.7, 12.9, -26.2, 13.9, h - 2); t.bezierCurveTo(14.4, h + 6.5, 10.9, h + 13.5, 3.9, 5); t.bezierCurveTo(-3.1, 6, -10.1, h + 11, -11.1, h - 2); t.closePath(); t.fill();
+            t.beginPath(); t.moveTo(s + 11.8, h - 2.6); t.quadraticCurveTo(18, h + 3.2, 14, h + 5.2); t.quadraticCurveTo(12.8, h + 3.5, 12.8, -10.7); t.closePath(); t.fill();
+            t.strokeStyle = "rgba(156, 102, 68, 0.38)"; t.lineWidth = 0.9; t.beginPath(); t.moveTo(13.6, -11); t.quadraticCurveTo(s + 15.2, h + 3.4, 14, -5.1); t.stroke();
+            t.fillStyle = n; t.beginPath(); t.moveTo(s - 13.2, h - 1); t.bezierCurveTo(-12.4, -26.7, 13.6, -27.2, 14.6, h - 2); t.quadraticCurveTo(6.4, -17.7, s - 13.2, h - 1); t.closePath(); t.fill();
+            t.beginPath(); t.moveTo(s - 13.2, h - 1); t.quadraticCurveTo(-13, h + 6, -8.4, -1); t.quadraticCurveTo(-5.1, h + 3, -4.1, h - 3); t.closePath(); t.fill();
+            t.fillStyle = i; t.beginPath(); t.ellipse(-1.4, h + 2.2, 3, 4.6, 0.12, 0, 2 * Math.PI); t.fill();
+            t.strokeStyle = "rgba(120, 72, 48, 0.45)"; t.lineWidth = 0.9; t.beginPath(); t.arc(s - 2.6, h + 2.3, 1.5, -1.2, 2.2); t.stroke();
+            t.strokeStyle = "rgba(30, 41, 59, 0.75)"; t.lineWidth = 1.3; t.lineCap = "round"; t.beginPath(); t.moveTo(6, -14.6); t.lineTo(10.8, h - 4); t.stroke();
+            if (r > 0.85) {
+                t.strokeStyle = "#102A43"; t.lineWidth = 1.5; t.beginPath(); t.moveTo(s + 5.4, h - 1.2); t.lineTo(10.4, h - 1.2); t.stroke();
+            } else {
+                t.fillStyle = "#FFFFFF"; t.beginPath(); t.ellipse(8.7, h - 1.2, 2.4, 1.9, 0, 0, 2 * Math.PI); t.fill();
+                t.fillStyle = "#3B2A20"; t.beginPath(); t.arc(9.4, h - 1.2, 1.35, 0, 2 * Math.PI); t.fill();
+                t.fillStyle = "#FFFFFF"; t.beginPath(); t.arc(9.8, h - 1.7, 0.45, 0, 2 * Math.PI); t.fill();
+                t.strokeStyle = "rgba(30, 41, 59, 0.85)"; t.lineWidth = 0.9; t.beginPath(); t.ellipse(8.7, h - 1.2, 2.4, 1.9, 0, Math.PI, 2 * Math.PI); t.stroke();
+            }
+            t.fillStyle = "rgba(226, 120, 110, 0.14)"; t.beginPath(); t.ellipse(7.6, h + 4.2, 2.8, 1.9, 0, 0, 2 * Math.PI); t.fill();
+            t.strokeStyle = "#9C6644"; t.lineWidth = 1.3; t.lineCap = "round"; t.beginPath(); t.arc(8.2, h + 7.2, 2.8, 0.2 * Math.PI, 0.8 * Math.PI); t.stroke();
+            t.restore();
+        }
+        function drawFrontalHeadAnchored(t, e, l, a, o, i, n, r, s) {
+            const h = paClamp(o || 0, -1.25, 1.25), c = Math.sin(h), f = Math.cos(h), d = 13.4, y = -11.2;
+            function u() {
+                t.beginPath(); t.moveTo(-13.5, y - 3); t.bezierCurveTo(-13.5, -27.7, 13.5, -27.7, 13.5, y - 3); t.bezierCurveTo(13.5, y + 9, 7.5, y + 15.8, 0, 5); t.bezierCurveTo(-7.5, y + 15.8, -13.5, y + 9, -13.5, y - 3); t.closePath();
+            }
+            t.save(); t.translate(e, l); t.rotate(a); t.fillStyle = i; u(); t.fill();
+            if (Math.abs(c) > 0.04) {
+                const e = c > 0 ? -1 : 1, l = d * (1 - f) + 2;
+                t.save(); u(); t.clip(); t.fillStyle = r; t.beginPath(); t.ellipse(13.9 * e, y - 2.2, l, 14.5, 0, 0, PA_TAU); t.fill(); t.restore();
+            }
+            const S = 7 * c;
+            t.fillStyle = r; t.beginPath(); t.moveTo(-14.2, -13.7); t.bezierCurveTo(-14.5, -29, 14.5, -29, 14.2, -13.7); t.quadraticCurveTo(4 + 0.5 * S, -19.7, -14.2, -13.7); t.closePath(); t.fill();
+            [-1, 1].forEach(function (e) {
+                const l = paClamp(0.28 + 0.9 * -e * c, 0, 1);
+                if (l >= 0.04) { t.fillStyle = n; t.beginPath(); t.ellipse(e * (d * f + 0.4), -9.7, 1.1 + 1.9 * l, 4.7, 0, 0, PA_TAU); t.fill(); }
+            });
+            const p = 11.8;
+            [h - 0.4, h + 0.4].forEach(function (e) {
+                const l = Math.cos(e);
+                if (l < 0.14) return;
+                const a = p * Math.sin(e);
+                t.strokeStyle = "rgba(30, 41, 59, 0.7)"; t.lineWidth = 1.2; t.lineCap = "round"; t.beginPath(); t.moveTo(a - 2.2 * l, -15.6); t.lineTo(a + 2.2 * l, y - 4.7); t.stroke();
+                if (s > 0.85) {
+                    t.strokeStyle = "#102A43"; t.lineWidth = 1.5; t.beginPath(); t.moveTo(a - 1.7 * l, -11.7); t.lineTo(a + 1.7 * l, -11.7); t.stroke();
+                } else {
+                    const o = Math.max(0.35, l);
+                    t.fillStyle = "#FFFFFF"; t.beginPath(); t.ellipse(a, -11.7, 2.6 * o, 1.9, 0, 0, PA_TAU); t.fill();
+                    t.fillStyle = "#3B2A20"; t.beginPath(); t.ellipse(a + 0.8 * c, -11.7, 1.4 * o, 1.4, 0, 0, PA_TAU); t.fill();
+                    t.fillStyle = "#FFFFFF"; t.beginPath(); t.arc(a + 0.8 * c + 0.5, y - 1, 0.42, 0, PA_TAU); t.fill();
+                    t.strokeStyle = "rgba(30, 41, 59, 0.85)"; t.lineWidth = 0.9; t.beginPath(); t.ellipse(a, -11.7, 2.6 * o, 1.9, 0, Math.PI, PA_TAU); t.stroke();
+                    t.fillStyle = "rgba(226, 120, 110, 0.13)"; t.beginPath(); t.ellipse(a + (e > h ? 0.8 : -0.8), -6.6, 2.6 * o, 1.8, 0, 0, PA_TAU); t.fill();
+                }
+            });
+            if (f > 0.2) {
+                const e = p * c, l = 14.4 * c;
+                t.strokeStyle = "rgba(156, 102, 68, 0.6)"; t.lineWidth = 1.2; t.lineCap = "round"; t.lineJoin = "round"; t.beginPath(); t.moveTo(0.98 * e, y); t.lineTo(l, y + 4.3); t.lineTo(l - 1.9 * f, y + 4.9); t.stroke();
+                t.save(); t.translate(0.95 * e, y + 7.6); t.scale(Math.max(0.45, f), 1); t.strokeStyle = "#9C6644"; t.lineWidth = 1.4; t.beginPath(); t.arc(0, 0, 3.5, 0.15 * Math.PI, 0.85 * Math.PI); t.stroke(); t.restore();
+            }
+            t.restore();
+        }
+        function drawOfficeBackground(t, e, l, a, o) {
+            const i = 0.85 * l, n = Date.now() / 1e3, r = Math.min(e / 620, l / 370), s = l - i, h = o ? 0.45 * e : 0.42 * e, c = t.createLinearGradient(0, 0, 0, i);
+            c.addColorStop(0, "#F7F2EA"); c.addColorStop(1, "#E8DFD1"); t.fillStyle = c; t.fillRect(0, 0, e, i);
+            const f = t.createRadialGradient(0.5 * e, 0, 0, 0.5 * e, 0, 0.6 * e);
+            f.addColorStop(0, "rgba(255, 252, 240, 0.7)"); f.addColorStop(1, "rgba(255, 252, 240, 0)"); t.fillStyle = f; t.fillRect(0, 0, e, i);
+            const d = 0.2 * l;
+            t.fillStyle = "rgba(139, 115, 85, 0.07)"; t.fillRect(0, i - d, e, d);
+            t.fillStyle = "rgba(139, 115, 85, 0.16)"; t.fillRect(0, i - d, e, 1.6);
+            t.fillStyle = "#E2D8C7"; t.fillRect(0, i - 7 * r, e, 7 * r);
+            t.fillStyle = "rgba(255, 255, 255, 0.7)"; t.fillRect(0, i - 7 * r, e, 1.2);
+            const y = t.createLinearGradient(0, i, 0, l);
+            y.addColorStop(0, "#DBC3A1"); y.addColorStop(1, "#C7A97F"); t.fillStyle = y; t.fillRect(0, i, e, s);
+            t.strokeStyle = "rgba(110, 78, 46, 0.16)"; t.lineWidth = 1;
+            for (let l = 0; l <= 3; l++) {
+                const a = i + s * l / 4, o = i + s * (l + 1) / 4;
+                if (l > 0) { t.beginPath(); t.moveTo(0, a); t.lineTo(e, a); t.stroke(); }
+                for (let i = l % 2 * 55 * r; i < e; i += 110 * r) { t.beginPath(); t.moveTo(i, a); t.lineTo(i, o); t.stroke(); }
+            }
+            t.strokeStyle = "rgba(255, 255, 255, 0.45)"; t.lineWidth = 1.2; t.beginPath(); t.moveTo(0, i + 0.6); t.lineTo(e, i + 0.6); t.stroke();
+            const u = (a ? 150 : 200) * r, S = i + 5 * r, p = l - 5 * r;
+            t.fillStyle = "#86AEA3"; t.beginPath(); t.moveTo(h - 0.46 * u, S); t.lineTo(h + 0.46 * u, S); t.lineTo(h + 0.54 * u, p); t.lineTo(h - 0.54 * u, p); t.closePath(); t.fill();
+            t.strokeStyle = "#5E8B80"; t.lineWidth = 1.5; t.stroke();
+            t.strokeStyle = "rgba(255, 255, 255, 0.35)"; t.lineWidth = 1; t.beginPath(); t.moveTo(h - 0.4 * u, S + 5 * r); t.lineTo(h + 0.4 * u, S + 5 * r); t.lineTo(h + 0.47 * u, p - 5 * r); t.lineTo(h - 0.47 * u, p - 5 * r); t.closePath(); t.stroke();
+            const g = 0.05 * e, b = 0.14 * l, T = 0.15 * e, P = 0.4 * l;
+            t.fillStyle = "#FFFFFF"; t.strokeStyle = "#CDBDA6"; t.lineWidth = 2.5; t.beginPath(); t.roundRect(g - 4, b - 4, T + 8, P + 8, 9); t.fill(); t.stroke();
+            t.save(); t.beginPath(); t.roundRect(g, b, T, P, 6); t.clip();
+            const x = t.createLinearGradient(0, b, 0, b + P);
+            x.addColorStop(0, "#BDE0F1"); x.addColorStop(1, "#EBF6FB"); t.fillStyle = x; t.fillRect(g, b, T, P);
+            const M = t.createRadialGradient(g + 0.75 * T, b + 0.28 * P, 0, g + 0.75 * T, b + 0.28 * P, 0.7 * T);
+            M.addColorStop(0, "rgba(255, 250, 224, 0.95)"); M.addColorStop(1, "rgba(255, 250, 224, 0)"); t.fillStyle = M; t.fillRect(g, b, T, P);
+            [[0, 0.16, 0.3, "#A9BFCC"], [0.16, 0.14, 0.22, "#93ADBE"], [0.3, 0.18, 0.36, "#A0B8C8"], [0.48, 0.12, 0.26, "#8FA9BB"], [0.6, 0.2, 0.32, "#A9BFCC"], [0.8, 0.2, 0.24, "#96AFC0"]].forEach(function (e) {
+                t.fillStyle = e[3]; t.fillRect(g + T * e[0], b + P * (1 - e[2]), T * e[1] + 0.5, P * e[2]);
+                t.fillStyle = "rgba(255, 255, 255, 0.28)";
+                for (let l = 0; l < 4; l++) {
+                    t.fillRect(g + T * e[0] + T * e[1] * 0.2, b + P * (1 - e[2]) + 6 + 9 * l * r, T * e[1] * 0.2, 3 * r);
+                    t.fillRect(g + T * e[0] + T * e[1] * 0.6, b + P * (1 - e[2]) + 6 + 9 * l * r, T * e[1] * 0.2, 3 * r);
+                }
+            });
+            const m = 0.34 * P;
+            for (let e = b; e < b + m; e += 5 * r) {
+                t.fillStyle = "rgba(250, 247, 241, 0.97)"; t.fillRect(g, e, T, 3.6 * r);
+                t.fillStyle = "rgba(120, 100, 80, 0.14)"; t.fillRect(g, e + 3.6 * r, T, 1.1 * r);
+            }
+            t.restore();
+            t.strokeStyle = "#E4DACB"; t.lineWidth = 2; t.beginPath(); t.moveTo(g + T / 2, b + m); t.lineTo(g + T / 2, b + P); t.moveTo(g, b + 0.62 * P); t.lineTo(g + T, b + 0.62 * P); t.stroke();
+            t.strokeStyle = "#B9A98F"; t.lineWidth = 1.2; t.beginPath(); t.moveTo(g + T - 6, b); t.lineTo(g + T - 6, b + m + 10 * r); t.stroke();
+            t.fillStyle = "#B9A98F"; t.beginPath(); t.arc(g + T - 6, b + m + 12 * r, 2.2 * r, 0, 2 * Math.PI); t.fill();
+            t.fillStyle = "#EADFCF"; t.beginPath(); t.roundRect(g - 9, b + P + 4, T + 18, 7 * r, 3); t.fill();
+            t.fillStyle = "rgba(90, 70, 50, 0.12)"; t.fillRect(g - 9, b + P + 4 + 7 * r - 1.5, T + 18, 1.5);
+            const C = t.createLinearGradient(g, b + P, g + 0.3 * e, i);
+            C.addColorStop(0, "rgba(255, 246, 218, 0.26)"); C.addColorStop(1, "rgba(255, 246, 218, 0)"); t.fillStyle = C; t.beginPath(); t.moveTo(g + 0.1 * T, b + 0.2 * P); t.lineTo(g + T, b + 0.1 * P); t.lineTo(g + T + 0.32 * e, i); t.lineTo(g + 0.1 * e, i); t.closePath(); t.fill();
+            const v = 0.5 * e, k = 0.14 * l, F = Math.max(11, 15 * r);
+            t.fillStyle = "rgba(90, 70, 50, 0.12)"; t.beginPath(); t.arc(v + 1.5, k + 2, F + 2, 0, 2 * Math.PI); t.fill();
+            t.fillStyle = "#FFFFFF"; t.strokeStyle = "#3F5468"; t.lineWidth = 2.6; t.beginPath(); t.arc(v, k, F, 0, 2 * Math.PI); t.fill(); t.stroke();
+            t.strokeStyle = "#52606D"; t.lineWidth = 1.2;
+            for (let e = 0; e < 12; e++) {
+                const l = e * Math.PI / 6;
+                t.beginPath(); t.moveTo(v + Math.sin(l) * F * 0.78, k - Math.cos(l) * F * 0.78); t.lineTo(v + Math.sin(l) * F * 0.92, k - Math.cos(l) * F * 0.92); t.stroke();
+            }
+            const A = new Date(), R = A.getSeconds() + A.getMilliseconds() / 1e3, E = A.getMinutes() + R / 60;
+            function D(e, l, a, o) {
+                t.strokeStyle = o; t.lineWidth = a; t.lineCap = "round"; t.beginPath(); t.moveTo(v, k); t.lineTo(v + Math.sin(e) * F * l, k - Math.cos(e) * F * l); t.stroke();
+            }
+            D((A.getHours() % 12 + E / 60) * Math.PI / 6, 0.5, 2.2, "#243B53");
+            D(E * Math.PI / 30, 0.74, 1.7, "#243B53");
+            D(R * Math.PI / 30, 0.82, 1, "#E76F51");
+            t.fillStyle = "#243B53"; t.beginPath(); t.arc(v, k, 1.8, 0, 2 * Math.PI); t.fill();
+            const B = 0.225 * e, I = 0.12 * e, W = 0.27 * l, w = ["#E76F51", "#2A9D8F", "#E9C46A", "#264653", "#8AB17D", "#B56576", "#3D5A80"];
+            let _ = B + 4 * r;
+            const q = [24, 19, 26, 21, 25, 18, 23];
+            for (let e = 0; e < 7 && _ < B + 0.66 * I; e++) {
+                const l = (5 + e % 3 * 1.6) * r;
+                t.fillStyle = w[e % w.length]; t.beginPath(); t.roundRect(_, W - q[e] * r, l, q[e] * r, 1); t.fill();
+                t.fillStyle = "rgba(255, 255, 255, 0.28)"; t.fillRect(_ + 1, W - q[e] * r + 3 * r, l - 2, 1.2);
+                _ += l + 0.8;
+            }
+            const L = B + 0.82 * I;
+            t.fillStyle = "#C97B54"; t.beginPath(); t.moveTo(L - 6 * r, W - 9 * r); t.lineTo(L + 6 * r, W - 9 * r); t.lineTo(L + 4.5 * r, W); t.lineTo(L - 4.5 * r, W); t.closePath(); t.fill();
+            t.fillStyle = "#4F9D6B";
+            for (let e = -1; e <= 1; e++) {
+                t.beginPath(); t.ellipse(L + 5 * e * r, W - 15 * r - -1.5 * Math.abs(e) * r, 3 * r, 8 * r, 0.45 * e + 0.04 * Math.sin(0.9 * n + e), 0, 2 * Math.PI); t.fill();
+            }
+            t.fillStyle = "#B08556"; t.beginPath(); t.roundRect(B - 4 * r, W, I + 8 * r, 5 * r, 2); t.fill();
+            t.fillStyle = "rgba(0, 0, 0, 0.12)"; t.fillRect(B - 4 * r, W + 5 * r - 1.4, I + 8 * r, 1.4);
+            t.strokeStyle = "#8A6B47"; t.lineWidth = 2; t.beginPath(); t.moveTo(B + 4 * r, W + 5 * r); t.lineTo(B + 4 * r, W + 15 * r); t.moveTo(B + I - 4 * r, W + 5 * r); t.lineTo(B + I - 4 * r, W + 15 * r); t.stroke();
+            const z = 0.205 * e, G = i + 3;
+            t.fillStyle = "rgba(60, 40, 20, 0.12)"; t.beginPath(); t.ellipse(z, G + 2, 20 * r, 4 * r, 0, 0, 2 * Math.PI); t.fill();
+            const U = ["#4F9D6B", "#3E8A5A", "#5BAF7A"];
+            for (let e = 0; e < 9; e++) {
+                const l = (18 * e - 72) * Math.PI / 180 + 0.035 * Math.sin(0.8 * n + 1.3 * e), a = (34 + 7 * e % 5 * 5) * r, o = z, i = G - 24 * r, s = o + Math.sin(l) * a, h = i - Math.cos(l) * a, c = o + Math.sin(l) * a * 0.5 + 7 * Math.cos(l) * r, f = i - Math.cos(l) * a * 0.5 + 7 * Math.sin(l) * r, d = o + Math.sin(l) * a * 0.5 - 7 * Math.cos(l) * r, y = i - Math.cos(l) * a * 0.5 - 7 * Math.sin(l) * r;
+                t.fillStyle = U[e % 3]; t.beginPath(); t.moveTo(o, i); t.quadraticCurveTo(c, f, s, h); t.quadraticCurveTo(d, y, o, i); t.fill();
+            }
+            const H = t.createLinearGradient(z - 13 * r, 0, z + 13 * r, 0);
+            H.addColorStop(0, "#E7A27A"); H.addColorStop(1, "#B9693F"); t.fillStyle = H; t.beginPath(); t.moveTo(z - 13 * r, G - 26 * r); t.lineTo(z + 13 * r, G - 26 * r); t.lineTo(z + 9 * r, G); t.lineTo(z - 9 * r, G); t.closePath(); t.fill();
+            t.fillStyle = "rgba(255, 255, 255, 0.25)"; t.fillRect(z - 13 * r, G - 26 * r, 26 * r, 2.5 * r);
+            const K = o ? 0.72 * e : a ? 0.67 * e : 0.62 * e, J = 0.58 * l, O = o ? 0.23 * e : a ? 0.28 * e : 0.33 * e, j = Math.min(0.5 * O, 96 * r), Y = 0.78 * j, N = K + 0.12 * O, Q = 0.12 * l;
+            t.fillStyle = "rgba(90, 70, 50, 0.14)"; t.beginPath(); t.roundRect(N + 2, Q + 3, j, Y, 4); t.fill();
+            t.fillStyle = "#FFFFFF"; t.strokeStyle = "#3F5468"; t.lineWidth = 2; t.beginPath(); t.roundRect(N, Q, j, Y, 4); t.fill(); t.stroke();
+            const V = t.createLinearGradient(N, Q, N + j, Q + Y);
+            V.addColorStop(0, "#2A9D8F"); V.addColorStop(1, "#5BC4A2"); t.fillStyle = V; t.beginPath(); t.roundRect(N + 4, Q + 4, j - 8, Y - 8, 2); t.fill();
+            t.strokeStyle = "#FFFFFF"; t.fillStyle = "#FFFFFF"; t.lineWidth = 1.6 * r + 0.3; t.lineCap = "round";
+            const X = N + j / 2, Z = Q + 0.38 * Y;
+            t.beginPath(); t.arc(X, Z - 7 * r, 3.4 * r, 0, 2 * Math.PI); t.fill();
+            t.beginPath(); t.moveTo(X, Z - 3 * r); t.lineTo(X, Z + 7 * r); t.moveTo(X - 9 * r, Z - 8 * r); t.quadraticCurveTo(X - 4 * r, Z - 1 * r, X, Z); t.moveTo(X + 9 * r, Z - 8 * r); t.quadraticCurveTo(X + 4 * r, Z - 1 * r, X, Z); t.moveTo(X, Z + 7 * r); t.lineTo(X - 4 * r, Z + 14 * r); t.moveTo(X, Z + 7 * r); t.lineTo(X + 4 * r, Z + 14 * r); t.stroke();
+            t.font = "800 " + Math.max(6, 7.5 * r) + "px Inter, sans-serif"; t.textAlign = "center"; t.fillText("PAUSA ACTIVA", N + j / 2, Q + Y - 6 * r);
+            t.fillStyle = "rgba(60, 40, 20, 0.13)"; t.beginPath(); t.ellipse(K + O / 2, i + 3, 0.52 * O, 6 * r, 0, 0, 2 * Math.PI); t.fill();
+            t.strokeStyle = "#52606D"; t.lineWidth = 4.5; t.beginPath(); t.moveTo(K + 18, J + 10); t.lineTo(K + 18, i); t.moveTo(K + O - 18, J + 10); t.lineTo(K + O - 18, i); t.stroke();
+            t.strokeStyle = "rgba(255, 255, 255, 0.35)"; t.lineWidth = 1; t.beginPath(); t.moveTo(K + 16.5, J + 12); t.lineTo(K + 16.5, i); t.moveTo(K + O - 19.5, J + 12); t.lineTo(K + O - 19.5, i); t.stroke();
+            const $ = t.createLinearGradient(0, J + 10, 0, J + 40 * r);
+            $.addColorStop(0, "#A57C52"); $.addColorStop(1, "#8C6842"); t.fillStyle = $; t.fillRect(K + 10, J + 10, O - 20, 28 * r);
+            t.fillStyle = "#946B43"; t.beginPath(); t.roundRect(K + O - 62 * r, J + 14, 40 * r, 20 * r, 3); t.fill();
+            t.fillStyle = "#D7C6AD"; t.beginPath(); t.roundRect(K + O - 48 * r, J + 14 + 8 * r, 12 * r, 3 * r, 1.5); t.fill();
+            const tt = t.createLinearGradient(0, J, 0, J + 10);
+            tt.addColorStop(0, "#D0A472"); tt.addColorStop(1, "#B58A5B"); t.fillStyle = tt; t.beginPath(); t.roundRect(K, J, O, 10, 5); t.fill();
+            t.fillStyle = "rgba(255, 255, 255, 0.4)"; t.fillRect(K + 5, J + 0.8, O - 10, 1.2);
+            const et = K + 9;
+            t.strokeStyle = "#334E68"; t.lineWidth = 2.2; t.beginPath(); t.moveTo(et, J); t.lineTo(et + 3, J - 22 * r); t.lineTo(et + 15 * r, J - 34 * r); t.stroke();
+            t.fillStyle = "#334E68"; t.beginPath(); t.ellipse(et, J, 7 * r, 2 * r, 0, 0, 2 * Math.PI); t.fill();
+            t.fillStyle = "#E9C46A"; t.beginPath(); t.moveTo(et + 10 * r, J - 36 * r); t.lineTo(et + 22 * r, J - 38 * r); t.lineTo(et + 20 * r, J - 29 * r); t.closePath(); t.fill();
+            const lt = K + 24, at = 58, ot = J - 38 - 12;
+            t.strokeStyle = "#334E68"; t.lineWidth = 3.5; t.beginPath(); t.moveTo(lt + 29, J); t.lineTo(lt + 29, ot + 38); t.stroke();
+            t.fillStyle = "#334E68"; t.beginPath(); t.roundRect(lt + 29 - 12, J - 2.5, 24, 3.5, 1.5); t.fill();
+            t.fillStyle = "#102A43"; t.strokeStyle = "#486581"; t.lineWidth = 2.5; t.beginPath(); t.roundRect(lt, ot, at, 38, 5); t.fill(); t.stroke();
+            const it = t.createLinearGradient(lt, ot, lt + at, ot + 38);
+            it.addColorStop(0, "#E8F4F2"); it.addColorStop(1, "#C9E6E0"); t.fillStyle = it; t.fillRect(lt + 4, ot + 4, 50, 30);
+            t.fillStyle = "#2A9D8F"; t.fillRect(lt + 4, ot + 4, 50, 5);
+            t.fillStyle = "rgba(16, 42, 67, 0.55)"; t.fillRect(lt + 7, ot + 12, 22, 2); t.fillRect(lt + 7, ot + 17, 16, 2); t.fillRect(lt + 7, ot + 22, 20, 2);
+            t.fillStyle = "#E76F51"; t.fillRect(lt + 34, ot + 24, 4, 6);
+            t.fillStyle = "#2A9D8F"; t.fillRect(lt + 40, ot + 19, 4, 11);
+            t.fillStyle = "#E9C46A"; t.fillRect(lt + 46, ot + 22, 4, 8);
+            if (Math.floor(1.6 * n) % 2 === 0) { t.fillStyle = "#102A43"; t.fillRect(lt + 25, ot + 22, 1.5, 3); }
+            t.fillStyle = "rgba(255, 255, 255, 0.18)"; t.beginPath(); t.moveTo(lt + 4, ot + 4); t.lineTo(lt + 22, ot + 4); t.lineTo(lt + 4, ot + 22); t.closePath(); t.fill();
+            t.fillStyle = "#E2E8F0"; t.strokeStyle = "#94A3B8"; t.lineWidth = 1; t.beginPath(); t.roundRect(lt - 6, J - 4.5, 44, 4.5, 1.8); t.fill(); t.stroke();
+            t.fillStyle = "#94A3B8";
+            for (let e = 0; e < 9; e++) t.fillRect(lt - 3 + 4.5 * e, J - 3.4, 3, 1.3);
+            t.fillStyle = "#E2E8F0"; t.beginPath(); t.ellipse(lt + 46, J - 2.6, 4.5, 2.6, 0, 0, 2 * Math.PI); t.fill(); t.stroke();
+            const nt = K + 0.58 * O;
+            t.fillStyle = "#FFFFFF"; t.strokeStyle = "#CBD5E1"; t.beginPath(); t.roundRect(nt, J - 3.5, 22, 3.5, 1); t.fill(); t.stroke();
+            t.fillStyle = "#E76F51"; t.beginPath(); t.roundRect(nt + 1, J - 6.5, 22, 3, 1); t.fill();
+            t.strokeStyle = "#264653"; t.lineWidth = 1.6; t.beginPath(); t.moveTo(nt + 6, J - 7); t.lineTo(nt + 17, J - 8.2); t.stroke();
+            const rt = K + O - 22;
+            t.fillStyle = "#FFFFFF"; t.strokeStyle = "#CBD5E1"; t.lineWidth = 1; t.beginPath(); t.roundRect(rt - 5, J - 11, 10, 11, [1.5, 1.5, 3, 3]); t.fill(); t.stroke();
+            t.strokeStyle = "#FFFFFF"; t.lineWidth = 2; t.beginPath(); t.arc(rt + 5.5, J - 6, 3, -Math.PI / 2, Math.PI / 2); t.stroke();
+            t.fillStyle = "#7A4B2A"; t.fillRect(rt - 4, J - 10, 8, 2);
+            t.lineWidth = 1.3; t.lineCap = "round";
+            for (let e = 0; e < 2; e++) {
+                const l = (0.5 * n + 0.5 * e) % 1;
+                t.strokeStyle = "rgba(255, 255, 255, " + 0.7 * (1 - l) + ")"; t.beginPath(); t.moveTo(rt - 2 + 4 * e, J - 12); t.bezierCurveTo(rt - 4 + 4 * e + 2 * Math.sin(2 * n + e), J - 17 - 6 * l, rt + 4 * e + 2.5 * Math.sin(2.4 * n + e), J - 21 - 8 * l, rt - 1 + 4 * e, J - 26 - 10 * l); t.stroke();
+            }
+            t.fillStyle = "rgba(16, 42, 67, 0.16)"; t.beginPath(); t.ellipse(h, i + 2, a ? 52 : 76, 8, 0, 0, 2 * Math.PI); t.fill();
+            t.fillStyle = "rgba(16, 42, 67, 0.12)"; t.beginPath(); t.ellipse(h, i + 2, a ? 30 : 46, 4.5, 0, 0, 2 * Math.PI); t.fill();
+            const st = t.createRadialGradient(0.5 * e, 0.5 * l, 0.45 * Math.min(e, l), 0.5 * e, 0.5 * l, 0.75 * Math.max(e, l));
+            st.addColorStop(0, "rgba(70, 50, 30, 0)"); st.addColorStop(1, "rgba(70, 50, 30, 0.12)"); t.fillStyle = st; t.fillRect(0, 0, e, l);
+        }
+        function paDrawSideChair(t) {
+            t.save(); t.lineCap = "round"; t.lineJoin = "round"; t.strokeStyle = "#3B4B5E"; t.lineWidth = 4.5; t.beginPath(); t.moveTo(-22, -9); t.lineTo(6, -16); t.lineTo(34, -9); t.moveTo(6, -16); t.lineTo(6, -13); t.stroke();
+            t.strokeStyle = "#6B7C8E"; t.lineWidth = 6.5; t.beginPath(); t.moveTo(6, -50); t.lineTo(6, -17); t.stroke();
+            t.strokeStyle = "rgba(255,255,255,0.35)"; t.lineWidth = 1.4; t.beginPath(); t.moveTo(4.6, -48); t.lineTo(4.6, -19); t.stroke();
+            [-22, 6, 34].forEach(function (e) {
+                t.fillStyle = "#1F2D3D"; t.beginPath(); t.arc(e, -4.5, 4.4, 0, 2 * Math.PI); t.fill();
+                t.fillStyle = "rgba(255,255,255,0.28)"; t.beginPath(); t.arc(e - 1.3, -5.8, 1.3, 0, 2 * Math.PI); t.fill();
+            });
+            t.fillStyle = "#3B4B5E"; t.beginPath(); t.roundRect(-8, -54, 28, 6, 3); t.fill();
+            t.strokeStyle = "#3B4B5E"; t.lineWidth = 5; t.beginPath(); t.moveTo(-6, -52); t.quadraticCurveTo(-24, -58, -27, -86); t.stroke();
+            const e = t.createLinearGradient(0, -62, 0, -50);
+            e.addColorStop(0, "#5E7C97"); e.addColorStop(1, "#3A546D"); t.fillStyle = e; t.beginPath(); t.roundRect(-22, -61, 66, 11, 5.5); t.fill();
+            t.fillStyle = "rgba(255,255,255,0.22)"; t.beginPath(); t.roundRect(-18, -60.2, 58, 2, 1); t.fill();
+            const l = t.createLinearGradient(-34, 0, -20, 0);
+            l.addColorStop(0, "#3A546D"); l.addColorStop(1, "#5E7C97"); t.fillStyle = l; t.beginPath(); t.moveTo(-26, -128); t.quadraticCurveTo(-21, -127, -21, -122); t.quadraticCurveTo(-18, -100, -21, -78); t.quadraticCurveTo(-22, -72, -28, -72); t.quadraticCurveTo(-33, -100, -31, -122); t.quadraticCurveTo(-31, -128, -26, -128); t.closePath(); t.fill();
+            t.fillStyle = "rgba(255,255,255,0.18)"; t.beginPath(); t.roundRect(-24.5, -122, 1.8, 40, 1); t.fill(); t.restore();
+        }
+        function paDrawFrontChair(t) {
+            t.save(); t.lineCap = "round";
+            const e = t.createLinearGradient(-24, -126, 24, -70);
+            e.addColorStop(0, "#4D6B87"); e.addColorStop(1, "#34506A"); t.fillStyle = e; t.beginPath(); t.roundRect(-25, -128, 50, 60, 13); t.fill();
+            t.fillStyle = "rgba(255,255,255,0.12)"; t.beginPath(); t.roundRect(-20, -122, 12, 48, 6); t.fill();
+            t.fillStyle = "#3F5C78"; t.beginPath(); t.roundRect(-18, -94, 36, 18, 6); t.fill();
+            t.strokeStyle = "#6B7C8E"; t.lineWidth = 6; t.beginPath(); t.moveTo(0, -52); t.lineTo(0, -16); t.stroke();
+            t.strokeStyle = "#3B4B5E"; t.lineWidth = 4.5; t.beginPath(); t.moveTo(-28, -9); t.lineTo(0, -15); t.lineTo(28, -9); t.moveTo(-14, -11); t.lineTo(0, -15); t.lineTo(14, -11); t.stroke();
+            [-28, -14, 0, 14, 28].forEach(function (e) {
+                t.fillStyle = "#1F2D3D"; t.beginPath(); t.arc(e, -4.5, 4, 0, 2 * Math.PI); t.fill();
+                t.fillStyle = "rgba(255,255,255,0.25)"; t.beginPath(); t.arc(e - 1.2, -5.7, 1.2, 0, 2 * Math.PI); t.fill();
+            });
+            const l = t.createLinearGradient(0, -63, 0, -52);
+            l.addColorStop(0, "#5E7C97"); l.addColorStop(1, "#3A546D"); t.fillStyle = l; t.beginPath(); t.roundRect(-31, -63, 62, 11, 5.5); t.fill(); t.restore();
+        }
+        function paDrawShoeSide(t, e, l) {
+            t.save(); t.translate(e, 0); t.fillStyle = l; t.beginPath(); t.moveTo(-5.5, -13); t.lineTo(-7.2, -6); t.bezierCurveTo(-9.2, -2.5, -8.5, 0.5, -5.5, 0.5); t.lineTo(15.5, 0.5); t.bezierCurveTo(21, 0.5, 21.5, -3.5, 17.8, -5.4); t.bezierCurveTo(13, -7, 10.5, -9.2, 6.5, -11.2); t.lineTo(4.5, -13); t.closePath(); t.fill();
+            t.fillStyle = "rgba(255,255,255,0.22)"; t.beginPath(); t.roundRect(-8, -2, 28.5, 2.5, 1.2); t.fill(); t.restore();
+        }
+        function paDrawArm2D(t, e, l, a) {
+            const o = paIK2(e.x, e.y, l.x, l.y, a.l1, a.l2, 1), i = o.x, n = o.y, r = o.wx, s = o.wy;
+            drawSegment(t, e.x, e.y, i, n, 7.6, 5.8, a.skin, null, 0.8);
+            const h = e.x + 0.58 * (i - e.x), c = e.y + 0.58 * (n - e.y);
+            drawSegment(t, e.x, e.y, h, c, 9, 7.7, a.shirt, a.edge, 0.4);
+            drawSegment(t, i, n, r, s, 5.8, 4.2, a.skin, null, 0.9);
+            let f = r - i, d = s - n;
+            if (a.handDir) { f = a.handDir.x; d = a.handDir.y; }
+            drawAnatomicalHand(t, r, s, f, d, a.skin, a.accent, a.handStyle);
+        }
+        function drawFrontalOrTransverseSubject(t, e, l, a, o, i, n) {
+            const { skin: r, skinDark: s, hair: h, shirt: c, shirtDark: f, pantsFront: d, pantsBack: y, shoe: u } = n, S = e.anim, p = S === "thoracic_rotation", g = S === "cervical_tilt", b = 0.85, T = p ? a * b : 0, P = T / b;
+            paDrawFrontChair(t);
+            t.fillStyle = y; t.beginPath(); t.ellipse(0, -62, 27, 11, 0, 0, PA_TAU); t.fill();
+            const x = 0.6 * o, M = [
+                { y: -66, a: 14.8, b: 9.5, c: 0 },
+                { y: -81, a: 12.6, b: 8.6, c: 0.2 },
+                { y: -98, a: 16.2, b: 10.2, c: 0.58 },
+                { y: -114, a: 18.2 + x, b: 11 + 0.4 * x, c: 0.92 },
+                { y: -124, a: 17.2, b: 9.6, c: 1 },
+                { y: -133, a: 8.8, b: 7.8, c: 1 }
+            ].map(function (t) {
+                const e = T * t.c, l = Math.cos(e), a = Math.sin(e);
+                return { y: t.y, hw: Math.hypot(t.a * l, t.b * a), fx: t.b * a, yaw: e };
+            }), m = paCatmull(M.map(function (t) { return { x: -t.hw, y: t.y }; }), 7), C = paCatmull(M.map(function (t) { return { x: t.hw, y: t.y }; }), 7), v = M[5];
+            function k() {
+                t.beginPath(); t.moveTo(m[0].x, m[0].y);
+                for (let e = 1; e < m.length; e++) t.lineTo(m[e].x, m[e].y);
+                t.quadraticCurveTo(0.9 * v.fx, -125.5, C[C.length - 1].x, C[C.length - 1].y);
+                for (let e = C.length - 2; e >= 0; e--) t.lineTo(C[e].x, C[e].y);
+                t.quadraticCurveTo(0, -62, m[0].x, m[0].y); t.closePath();
+            }
+            let F, A = 0, R = 0, E = 0, D = -148;
+            if (p) {
+                A = 1.12 * (humanBilateralCycle(l + 0.25, 11) * b);
+                E = 1.4 * Math.sin(T);
+                F = [{ x: 0, y: -126 }, { x: 0.4 * E, y: -137 }, { x: E, y: -148 }];
+            } else if (g) {
+                R = 0.4 * a;
+                const t = 0.3 * R, e = 0.62 * R, l = { x: 10 * Math.sin(t), y: -126 - 10 * Math.cos(t) }, o = { x: l.x + 10.5 * Math.sin(e), y: l.y - 10.5 * Math.cos(e) };
+                E = o.x; D = o.y;
+                F = [{ x: 0, y: -126 }, l, o];
+            } else {
+                F = [{ x: 0, y: -126 }, { x: 0, y: -137 }, { x: 0, y: -148 }];
+            }
+            if (!g) R += 0.012 * Math.sin(0.9 * l);
+            paRibbon(t, F, [10.6, 9.2, 8], [10.6, 9.2, 8], r, "rgba(130, 82, 56, 0.2)", 6);
+            t.save(); t.fillStyle = c; k(); t.fill();
+            const B = 0.1 + 0.22 * Math.max(0, -P), I = 0.1 + 0.22 * Math.max(0, P), W = t.createLinearGradient(-22, 0, 22, 0);
+            W.addColorStop(0, "rgba(16, 42, 67, " + B + ")");
+            W.addColorStop(0.5, "rgba(255, 255, 255, 0.08)");
+            W.addColorStop(1, "rgba(16, 42, 67, " + I + ")");
+            t.fillStyle = W; t.fill(); t.strokeStyle = f; t.lineWidth = 1.2; t.stroke(); t.restore();
+            drawSegment(t, -15, -58, -19, -52, 10.5, 9.5, y, null, 0.5);
+            drawSegment(t, -19, -52, -20, -8, 8.8, 6.5, d, null, 0.4);
+            drawSegment(t, -20, -6, -24, -3, 7.2, 6.2, u);
+            drawSegment(t, 15, -58, 19, -52, 10.5, 9.5, y, null, 0.5);
+            drawSegment(t, 19, -52, 20, -8, 8.8, 6.5, d, null, 0.4);
+            drawSegment(t, 20, -6, 24, -3, 7.2, 6.2, u);
+            const w = Math.cos(T), _ = Math.sin(T), q = { x: -21.5 * w, y: -115 - 1.5 * _, z: 21.5 * _ }, L = { x: 21.5 * w, y: -115 + 1.5 * _, z: -21.5 * _ };
+            function z(e) {
+                const l = e === "left" ? -1 : 1, a = e === "left" ? q : L;
+                let o, i, n = false;
+                if (p) {
+                    const t = l * _;
+                    if (t > 0) {
+                        const e = paSmooth(paClamp(t / 0.72, 0, 1));
+                        o = { x: a.x + l * (12 + 24 * e), y: a.y + 30 - 14 * e, z: a.z - 16 * e };
+                        i = { x: 0.6 * l, y: 0.35, z: -0.7 };
+                    } else {
+                        const e = paSmooth(paClamp(Math.abs(t) / 0.72, 0, 1));
+                        n = e > 0.08;
+                        o = { x: paLerp(18 * l, -13 * l, e), y: paLerp(-54, -62, e), z: 14 + 10 * e };
+                        i = { x: 0.5 * l, y: 0.4, z: 0.85 };
+                    }
+                } else {
+                    o = { x: 18 * l, y: -54, z: 12 };
+                    i = { x: 0.6 * l, y: 0.4, z: 0.6 };
+                }
+                const r = paIK3(a, o, 24, 23, i);
+                return { sh3: a, el3: r.E, wr3: r.W, isCrossing: n, sign: l };
+            }
+            const G = z("left"), U = z("right");
+            function H(e, l) {
+                const a = l ? s : r, o = l ? f : c, i = paLerp3(e.sh3, e.el3, 0.52);
+                drawSegment(t, e.sh3.x, e.sh3.y, e.el3.x, e.el3.y, 6.8, 5.3, a, null, 0.6);
+                drawSegment(t, e.sh3.x, e.sh3.y, i.x, i.y, 7.4, 6.1, o, null, 0.5);
+                drawSegment(t, e.el3.x, e.el3.y, e.wr3.x, e.wr3.y, 5.3, 4, a, null, 0.5);
+                drawAnatomicalHand(t, e.wr3.x, e.wr3.y, e.isCrossing ? -4.5 * e.sign : 6.5 * e.sign, e.isCrossing ? 6 : 3.2, a, "#B27959", e.isCrossing ? "relax" : "support");
+            }
+            const K = q.z < -2.5, J = L.z < -2.5;
+            if (K) H(G, true);
+            if (J) H(U, true);
+            drawFrontalHeadAnchored(t, E, D, R, A, r, s, h, i);
+            if (!K && !G.isCrossing) H(G, false);
+            if (!J && !U.isCrossing) H(U, false);
+            if (G.isCrossing) H(G, false);
+            if (U.isCrossing) H(U, false);
+        }
+        function drawLateralOrThreeQuarterSubject(t, e, l, a, o, i, n, r) {
+            const { skin: s, skinDark: h, hair: c, shirt: f, shirtDark: d, pantsFront: y, pantsBack: u, shoe: S } = r, p = e.standing === true;
+            if (!p) paDrawSideChair(t);
+            let g = 0, b = p ? -112 : -64, T = -1, P = b - 20, x = -2, M = b - 40, m = -2, C = b - 58, v = m, k = C + 5, F = m + 1.5, A = C + 2, R = m + 1.8, E = C - 19, D = 0;
+            if (e.anim === "cervical_retraction") {
+                const t = 4.2 - 6.8 * a;
+                R = F + t; E = A - 20.5 - 1.4 * a; D = -0.04 * a;
+            } else if (e.anim === "scapular_circles") {
+                const t = paScapState(l), e = -8.5 * t.lift01, a = -8.5 * t.r;
+                v = m + a; k = C + 5 + e; m = -2 + 0.22 * a; F = m + 1.5; A = C + 2 + 0.18 * e; R = F + 0.5; E = A - 20.5;
+            } else if (e.anim === "seated_cat_cow") {
+                const t = 1.05 * l, e = paShape(Math.sin(t)), a = paShape(Math.sin(t - 0.52)), o = paShape(Math.sin(t - 1.04)), i = paShape(Math.sin(t - 1.56)), n = paShape(Math.sin(t - 2.08));
+                g = 5 * e; T = g + 9 * a; P = b - 20 + 1.1 * Math.abs(a); x = T + 7.2 * o; M = P - 20 + 1.3 * Math.abs(o); m = x + 6 * i; C = M - 19 + 1.4 * Math.abs(i); v = m - 3.2 * i; k = C + 5; F = m + 1.5; A = C + 2; R = F + 7.5 * n; E = A - 20.5 + 1.2 * Math.abs(n); D = -0.22 * n;
+            } else if (e.anim === "seated_piriformis") {
+                const t = 22 * a;
+                T = g + 0.35 * t; P = b - 20 + 3.2 * a; x = g + 0.72 * t; M = b - 39 + 7 * a; m = g + t; C = b - 56 + 11 * a; v = m + 2 * a; k = C + 5; F = m + 1.5; A = C + 2; R = F + 6.5 * a; E = A - 20 + 3.5 * a; D = 0.2 * a;
+            } else if (e.anim === "air_squat") {
+                const t = 40 * a;
+                g = -17 * a; b = -112 + t; T = g + 4 * a; P = b - 20; x = g + 8 * a; M = b - 40; m = g + 11 * a; C = b - 58; v = m + 2.5 * a; k = C + 5; F = m + 1.5; A = C + 2; R = F + 3.5 * a; E = A - 20.5; D = 0.06 * a;
+            }
+            if (p) {
+                const e = paIK2(g - 2, b + 4, -2, -10, 52, 50, 1);
+                drawSegment(t, g - 2, b + 4, e.x, e.y, 11, 8.5, u, null, 0.7);
+                drawSegment(t, e.x, e.y, -2, -10, 8, 6, u, null, 0.5);
+                paDrawShoeSide(t, -2, S);
+            } else {
+                const e = g + 36, l = b + 5;
+                drawSegment(t, g, b + 4, e, l, 11, 8.5, u, null, 0.6);
+                drawSegment(t, e, l, e + 3, -10, 8, 6, u, null, 0.4);
+                paDrawShoeSide(t, e + 3, S);
+            }
+            let B, I, W, w;
+            if (p) {
+                B = v + 10 + 28 * a; I = k + 34 - 26 * a; W = 6; w = 5;
+            } else if (e.anim === "seated_piriformis") {
+                B = g + 26 + 10 * a; I = b + 3 + 12 * a; W = 8; w = 3;
+            } else if (e.anim === "seated_cat_cow") {
+                B = g + 22 + 5 * paShape(Math.sin(1.05 * l)); I = b + 2; W = 8.5; w = 1.5;
+            } else {
+                B = g + 22; I = b + 2; W = 8.5; w = 1.5;
+            }
+            paDrawArm2D(t, { x: v - 1, y: k + 3 }, { x: B, y: I }, { l1: 25, l2: 24, skin: h, shirt: d, edge: null, accent: "#B27959", handDir: { x: W, y: w }, handStyle: p ? "relax" : "support" });
+            drawOrganicNeck(t, F, A, R, E, 10.6, 7.4, s, "rgba(130, 82, 56, 0.20)");
+            const _ = 1.4 * i;
+            paRibbon(t, [{ x: g, y: b }, { x: T, y: P }, { x: x, y: M }, { x: m, y: C }], [13.5, 13.8, 14.8 + 0.6 * _, 15.4 + _], [12.5, 12.2, 13.2, 13.8], f, d, 7);
+            drawSegment(t, m - 1, C + 2, v + 2, k + 4, 12.5, 9.2, f);
+            if (e.anim === "seated_cat_cow") {
+                t.save(); t.strokeStyle = "rgba(255, 255, 255, 0.72)"; t.lineWidth = 2.2; t.setLineDash([4, 4]);
+                t.beginPath(); t.moveTo(g - 8, b - 2); t.lineTo(T - 8, P); t.lineTo(x - 8, M); t.lineTo(m - 8, C); t.stroke(); t.setLineDash([]);
+                [[g - 8, b - 2], [T - 8, P], [x - 8, M], [m - 8, C]].forEach(function (e) {
+                    t.fillStyle = "#5BC4A2"; t.beginPath(); t.arc(e[0], e[1], 3.1, 0, 2 * Math.PI); t.fill();
+                });
+                t.restore();
+            }
+            if (p) {
+                const e = paIK2(g + 2, b + 4, 4, -10, 52, 50, 1);
+                drawSegment(t, g + 2, b + 4, e.x, e.y, 11.5, 9, y, null, 0.8);
+                drawSegment(t, e.x, e.y, 4, -10, 8.5, 6.2, y, null, 0.6);
+                paDrawShoeSide(t, 4, S);
+            } else {
+                const e = g + 38, l = b + 5;
+                drawSegment(t, g + 2, b + 4, e, l, 11.5, 9, y, null, 0.7);
+                drawSegment(t, e, l, e + 5, -10, 8.5, 6.2, y, null, 0.5);
+                paDrawShoeSide(t, e + 5, S);
+            }
+            drawLateralHeadAnchored(t, R, E, D, s, h, c, n);
+            let q, L, z, G;
+            if (p) {
+                q = v + 12 + 30 * a; L = k + 35 - 26 * a; z = 7; G = 4;
+            } else if (e.anim === "seated_piriformis") {
+                q = g + 28 + 12 * a; L = b + 4 + 14 * a; z = 8; G = 4;
+            } else if (e.anim === "seated_cat_cow") {
+                q = g + 26 + 5 * paShape(Math.sin(1.05 * l)); L = b + 4; z = 9; G = 1.2;
+            } else {
+                q = g + 26; L = b + 4; z = 9; G = 1.2;
+            }
+            paDrawArm2D(t, { x: v, y: k + 2 }, { x: q, y: L }, { l1: 25, l2: 24, skin: s, shirt: f, edge: d, accent: "#C98F6D", handDir: { x: z, y: G }, handStyle: p ? "relax" : "support" });
+        }
+
+        // Start application
+        initApp();
+    </script>
+</body>
+</html>
